@@ -1,0 +1,367 @@
+* {
+  box-sizing: border-box;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: #f4f6f9;
+  color: #1f2937;
+}
+
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+header h1 {
+  margin: 0 0 6px;
+  font-size: 22px;
+}
+
+header p {
+  margin: 0 0 18px;
+  color: #4b5563;
+  font-size: 14px;
+}
+
+.card {
+  background: #fff;
+  padding: 16px;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  margin-bottom: 16px;
+}
+
+.card h2 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: 120px 1fr 1fr;
+  gap: 12px;
+}
+
+.grid-4 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr auto;
+  gap: 12px;
+  align-items: end;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  font-weight: bold;
+  gap: 4px;
+}
+
+input {
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+button {
+  padding: 9px 14px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 13px;
+}
+
+.btn-primary { background: #2563eb; color: #fff; }
+.btn-success { background: #16a34a; color: #fff; }
+.btn-secondary { background: #64748b; color: #fff; }
+.btn-danger { background: #dc2626; color: #fff; }
+.btn-del { background: transparent; color: #dc2626; padding: 2px 6px; }
+
+.actions {
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+}
+
+.sheet-wrapper {
+  background: #fff;
+  padding: 12px;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th, td {
+  border: 1px solid #111;
+  padding: 5px 7px;
+  vertical-align: middle;
+}
+
+thead th {
+  background: #e2e8f0;
+  text-align: center;
+}
+
+.center { text-align: center; }
+.num { text-align: right; }
+.late { color: #dc2626; font-weight: bold; }
+.merge-cell {
+  font-weight: bold;
+  vertical-align: top;
+  background: #fff;
+}
+
+.date-row {
+  background: #f8fafc;
+  font-weight: bold;
+}
+
+.sub-row td {
+  background: #f0fdf4;
+}
+
+.total-row td {
+  background: #facc15;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+@media print {
+  body { background: #fff; padding: 0; }
+  .no-print { display: none !important; }
+  .sheet-wrapper { box-shadow: none; padding: 0; }
+}
+/* Thanh điều hướng (Navbar) */
+.navbar {
+  background: #1e293b;
+  padding: 10px 16px;
+  border-radius: 8px;
+  margin-bottom: 18px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.navbar a {
+  color: #e2e8f0;
+  text-decoration: none;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: bold;
+  transition: 0.2s;
+}
+
+.navbar a:hover {
+  background: #334155;
+  color: #fff;
+}
+
+.navbar a.active {
+  background: #2563eb;
+  color: #fff;
+}
+
+.navbar .brand {
+  color: #facc15;
+  font-weight: bold;
+  font-size: 15px;
+  margin-right: auto;
+}
+/* Chia 3 cột đều nhau cho form Đăng ký ca */
+.grid-3-even {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+/* Màn hình điện thoại tự xếp 1 cột */
+@media (max-width: 768px) {
+  .grid-3-even {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Làm ô nhập và nút chọn mượt hơn */
+input, select {
+  width: 100%;
+  height: 40px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+/* Bảng đẹp và thoáng hơn */
+.table-clean {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+}
+
+.table-clean th {
+  background: #f1f5f9;
+  color: #334155;
+  padding: 10px 12px;
+  border: 1px solid #e2e8f0;
+  font-size: 13px;
+}
+
+.table-clean td {
+  padding: 10px 12px;
+  border: 1px solid #e2e8f0;
+  font-size: 14px;
+}
+
+.table-clean tbody tr:hover {
+  background: #f8fafc;
+}
+
+/* ===== GIAO DIỆN CHUẨN CHO ĐIỆN THOẠI (MOBILE) ===== */
+@media (max-width: 768px) {
+  body {
+    padding: 8px !important;
+    font-size: 14px;
+    overflow-x: hidden;
+  }
+
+  .container {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 10px !important;
+    box-sizing: border-box;
+  }
+
+  /* Thanh menu tự xuống dòng gọn gàng */
+  nav,
+  .navbar,
+  .nav-links {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    justify-content: center !important;
+    align-items: center !important;
+  }
+
+  nav a,
+  .nav-btn,
+  #navAdminLogin,
+  #navLogout {
+    padding: 7px 12px !important;
+    font-size: 13px !important;
+    white-space: nowrap;
+  }
+
+  /* Ép TẤT CẢ các hàng nhập liệu trong thẻ card xếp dọc thành 1 cột */
+  .card > div,
+  .card form,
+  .grid,
+  .form-row,
+  .form-grid,
+  .row,
+  .controls,
+  .toolbar,
+  .actions {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+
+  /* Đảm bảo nhãn (label), ô nhập liệu và nút bấm bung hết chiều ngang */
+  .card label,
+  .card input,
+  .card select,
+  .card textarea,
+  .card button {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    white-space: normal !important;
+  }
+
+  .card input,
+  .card select,
+  .card textarea {
+    font-size: 15px !important;
+    padding: 10px !important;
+  }
+
+  .card button,
+  .btn {
+    padding: 11px 14px !important;
+    font-size: 14px !important;
+  }
+
+  /* Bảng dữ liệu vuốt ngang mượt mà, không làm tràn cả trang */
+  .sheet-wrapper,
+  .table-wrapper,
+  .table-responsive {
+    width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table {
+    min-width: 650px;
+    font-size: 13px;
+  }
+
+  th,
+  td {
+    padding: 6px 8px !important;
+    white-space: nowrap;
+  }
+}
+/* Tự động cho phép vuốt ngang trực tiếp trên bảng */
+  table {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    white-space: nowrap !important;
+    font-size: 13px !important;
+  }
+
+  th,
+  td {
+    padding: 8px 10px !important;
+    white-space: nowrap !important;
+  } 
+  /* Khóa chặt thẻ card không cho bất cứ thứ gì bên trong tràn ra ngoài */
+  .card {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+    box-sizing: border-box !important;
+    padding: 12px !important;
+  }
+
+  /* Bảng bên trong .card tự cuộn ngang gọn trong khung trắng */
+  .card table,
+  table {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+  }

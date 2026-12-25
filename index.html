@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tính Tiền Nhân Sự - Hà Vinh</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <nav class="navbar no-print">
+ 
+  <span class="brand">Hà Vinh HR</span>
+   <a href="qr-luong.html">Mã QR lương</a>
+  <a href="index.html" class="active">Tính lương & Sao kê</a>
+  <a href="dang-ky-ca.html">Đăng ký ca</a>
+  <a href="duyet-ca.html">Admin duyệt ca</a>
+  <a id="navLogout" href="#" onclick="adminLogout(event)" style="padding: 8px 14px; border-radius: 8px; border: 1px solid #ef4444; color: #fca5a5; text-decoration: none; font-size: 14px; font-weight: 500;">Đăng xuất</a>
+</nav>
+    <header class="no-print">
+      <h1>Tính Tiền Nhân Sự & Xuất Phiếu Sao Kê — Hà Vinh</h1>
+      <p>Đơn giá cơ bản: 25.000đ/giờ | Hỗ trợ cơm (≥8h): 30.000đ | Ca tối sau 17h: 5.000đ hoặc 3.000đ/giờ</p>
+    </header>
+
+    <!-- Thông tin nhân sự & Đợt -->
+    <section class="card no-print">
+      <h2>1. Thông tin chung</h2>
+      <div class="grid-3">
+        <label>STT / Mã NV
+          <input type="text" id="empId" " />
+        </label>
+        <label>Tên nhân sự           <input type="text" id="empName"  />
+        </label>
+        <label>Đợt POST
+          <input type="text" id="postName" />
+        </label>
+      </div>
+    </section>
+
+    <!-- Form thêm ca làm -->
+    <section class="card no-print">
+      <h2>2. Thêm ngày làm việc</h2>
+      <form id="shiftForm" class="grid-4">
+        <label>Ngày làm (tự lấy theo STT & POST)
+        <select id="workDate" required>
+            <option value="">-- Nhập STT trước --</option>
+            </select>
+        </label>
+                <label>Giờ vào
+          <input type="time" id="startTime" step="60" required />
+        </label>
+        <label>Giờ ra
+          <input type="time" id="endTime" step="60" required />
+        </label>
+        <button type="submit" class="btn-primary">+ Thêm ngày làm</button>
+      </form>
+      <div class="actions">
+        <button type="button" onclick="window.print()" class="btn-success">In phiếu / Xuất PDF</button>
+        <button type="button" onclick="resetDemo()" class="btn-secondary">Tải lại dữ liệu mẫu</button>
+        <button type="button" onclick="clearAll()" class="btn-danger">Xóa tất cả</button>
+      </div>
+    </section>
+
+    <!-- Bảng sao kê -->
+    <section class="sheet-wrapper">
+      <table id="payrollTable">
+        <thead>
+          <tr>
+            <th style="width: 45px;">STT</th>
+            <th style="width: 190px;">HỌ TÊN</th>
+            <th style="width: 150px;">ĐỢT / POST</th>
+            <th>NGÀY / HẠNG MỤC</th>
+            <th style="width: 85px;">GIỜ VÀO</th>
+            <th style="width: 85px;">GIỜ RA</th>
+            <th style="width: 70px;">SỐ GIỜ</th>
+            <th style="width: 90px;">ĐƠN GIÁ</th>
+            <th style="width: 105px;">THÀNH TIỀN</th>
+            <th class="no-print" style="width: 55px;">Xóa</th>
+          </tr>
+        </thead>
+        <tbody id="payrollBody"></tbody>
+        <tfoot>
+          <tr class="total-row">
+            <td colspan="8" style="text-align: left; padding-left: 10px;">TỔNG CỘNG</td>
+            <td id="grandTotal" class="num">0</td>
+            <td class="no-print"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </section>
+  </div>
+<script>
+    if (sessionStorage.getItem("havinh_admin_ok") !== "1") {
+      window.location.replace("dang-ky-ca.html");
+    }
+    function adminLogout(e) {
+  e.preventDefault();
+  sessionStorage.removeItem("havinh_admin_ok");
+  window.location.replace("dang-ky-ca.html");
+}
+  </script>
+  <script src="api.js"></script>
+  <script src="employees.js"></script>
+  <script src="script.js"></script>
+ 
+
+</body>
+</html>

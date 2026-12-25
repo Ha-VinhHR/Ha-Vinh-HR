@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng Ký Ca Làm - Hà Vinh</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+  .time-combo {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .time-combo input[type="text"] {
+    width: 100%;
+    padding-right: 40px;
+  }
+  .time-picker-btn {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    font-size: 16px;
+    padding: 4px;
+    line-height: 1;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .hidden-time-picker {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 2;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+   <nav class="navbar no-print">
+   
+      <span class="brand">Hà Vinh HR</span>
+       <a href="qr-luong.html">Mã QR lương</a>
+      <a href="index.html" id="navIndex" style="display: none;">Tính lương & Sao kê</a>
+     <a id="navAdminLogin" href="admin-login.html" style="padding: 8px 14px; border-radius: 8px; border: 1px solid #475569; color: #e2e8f0; text-decoration: none; font-size: 14px; font-weight: 500;">Admin</a>
+      <a href="dang-ky-ca.html" class="active">Đăng ký ca</a>
+      <a href="duyet-ca.html" id="navAdmin" style="display: none;">Admin duyệt ca</a>
+      <a id="navLogout" href="#" onclick="adminLogout(event)" style="padding: 8px 14px; border-radius: 8px; border: 1px solid #ef4444; color: #fca5a5; text-decoration: none; font-size: 14px; font-weight: 500;">Đăng xuất</a>
+    </nav>
+
+    <header>
+      <h1>Đăng Ký Ca Làm Việc — Hà Vinh</h1>
+    </header>
+
+    <!-- Khung báo số chỗ trống theo ca Admin đã mở -->
+    <section class="card" id="slotBanner" style="background: #eff6ff; border: 1px solid #bfdbfe;">
+      <strong id="slotStatus">Đang tải danh sách ca Admin mở tuyển...</strong>
+    </section>
+
+    <section class="card">
+      <h2>Gửi yêu cầu đăng ký ca</h2>
+      <form id="regForm" class="grid-3-even">
+        <label>Họ và tên nhân sự
+          <input type="text" id="regEmpName" placeholder="Nhập họ tên của bạn" required />
+        </label>
+        <label style="grid-column: span 2;">Chọn ngày làm (theo ca Admin mở)
+          <select id="regDate" required>
+            <option value="">-- Chọn ngày Admin mở tuyển --</option>
+          </select>
+        </label>
+          <label>Giờ bắt đầu
+  <input type="time" id="regTime" value="08:00" required />
+</label>
+              <label>Ghi chú (nếu có)
+          <input type="text" id="regNote" placeholder="VD: Xin vào trễ 15p" />
+        </label>
+        <label>Ảnh QR nhận lương (không bắt buộc)
+        <input type="file" id="regQrFile" accept="image/*" style="padding-top: 6px;" />
+        <small id="qrHint" style="display:block; color:#64748b; margin-top:4px; font-weight:normal;">
+          Nếu bạn đã gửi QR trước đó thì có thể bỏ qua. Tải ảnh mới sẽ tự động ghi đè ảnh cũ.
+        </small>
+      </label>
+        <div style="grid-column: 1 / -1;">
+          <button type="submit" id="btnSubmit" class="btn-primary">Gửi đăng ký ca</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <h2 style="margin:0;">Danh sách đăng ký</h2>
+        <div id="postTabs" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+      </div>
+      <div id="regListContainer"></div>
+    </section>
+  </div>
+<script src="api.js"></script>
+  <script>
+const timeInput = document.getElementById("regTime");
+if (timeInput) {
+  let oldTime = timeInput.value || "08:00";
+
+  // Nhấn vào ô -> lưu lại giờ cũ và XÓA TRẮNG ngay để gõ mới
+  timeInput.addEventListener("focus", function () {
+    oldTime = this.value || "08:00";
+    
+  });
+
+  // Chỉ nhận tối đa 4 số, gõ từ số thứ 3 tự chèn dấu ":"
+  timeInput.addEventListener("input", function () {
+    let v = this.value.replace(/\D/g, "").slice(0, 4);
+    this.value = v.length >= 3 ? v.slice(0, 2) + ":" + v.slice(2) : v;
+    const end = this.value.length;
+    this.setSelectionRange(end, end);
+  });
+
+  // Bấm ra ngoài -> nếu để trống thì trả lại giờ cũ, còn có gõ thì tự chuẩn hóa HH:MM
+  timeInput.addEventListener("blur", function () {
+    let v = this.value.replace(/\D/g, "");
+    if (!v) {
+      this.value = oldTime;
+      return;
+    }
+    if (v.length === 1) v = "0" + v + "00";
+    else if (v.length === 2) v = v + "00";
+    else if (v.length === 3) v = "0" + v;
+    const h = Math.min(23, parseInt(v.slice(0, 2), 10) || 0);
+    const m = Math.min(59, parseInt(v.slice(2, 4), 10) || 0);
+    this.value = String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+  });
+}
+  
+    const isAdmin = sessionStorage.getItem("havinh_admin_ok") === "1";
+
+const navIndex = document.getElementById("navIndex");
+const navAdmin = document.getElementById("navAdmin");
+const navAdminLogin = document.getElementById("navAdminLogin");
+const navLogout = document.getElementById("navLogout");
+
+if (navIndex) navIndex.style.display = isAdmin ? "" : "none";
+if (navAdmin) navAdmin.style.display = isAdmin ? "" : "none";
+if (navAdminLogin) navAdminLogin.style.display = isAdmin ? "none" : "";
+if (navLogout) navLogout.style.display = isAdmin ? "" : "none";
+
+    const STORAGE_KEY = "havinh_registrations";
+    const QUOTA_KEY = "havinh_quotas";
+
+    const nameInput = document.getElementById("regEmpName");
+    const dateSelect = document.getElementById("regDate");
+    const slotStatus = document.getElementById("slotStatus");
+    const btnSubmit = document.getElementById("btnSubmit");
+
+    const QR_KEY = "havinh_qr_list";
+let qrList = JSON.parse(localStorage.getItem(QR_KEY)) || [];
+let regQrBase64 = "";
+
+const regQrFile = document.getElementById("regQrFile");
+const qrHint = document.getElementById("qrHint");
+
+// Đọc file ảnh QR khi nhân sự chọn
+if (regQrFile) {
+  regQrFile.addEventListener("change", function () {
+    const file = this.files[0];
+    if (!file) {
+      regQrBase64 = "";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      regQrBase64 = e.target.result;
+      qrHint.innerHTML = `<span style="color:#16a34a;">Đã chọn ảnh QR mới (sẽ ghi đè nếu đã có ảnh cũ).</span>`;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// Khi nhập tên xong -> báo xem người này đã từng lưu QR chưa
+nameInput.addEventListener("blur", function () {
+  const empName = this.value.trim().toLowerCase();
+  if (!empName || regQrBase64) return;
+  const hasQr = qrList.some(item => item.empName.trim().toLowerCase() === empName);
+  if (hasQr) {
+    qrHint.innerHTML = `<span style="color:#2563eb;">Đã có sẵn ảnh QR của bạn trên hệ thống (không cần tải lại).</span>`;
+  } else {
+    qrHint.innerHTML = `Nếu bạn đã gửi QR trước đó thì có thể bỏ qua. Tải ảnh mới sẽ tự động ghi đè ảnh cũ.`;
+  }
+});
+
+    let registrations = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+  function adminLogout(e) {
+      e.preventDefault();
+      sessionStorage.removeItem("havinh_admin_ok");
+      window.location.replace("dang-ky-ca.html");
+    }
+    // Chuẩn hóa dữ liệu đọc từ Admin (duyet-ca.html)
+    function getQuotas() {
+      const raw = JSON.parse(localStorage.getItem(QUOTA_KEY)) || {};
+      Object.keys(raw).forEach(date => {
+        if (typeof raw[date] === "number") {
+          raw[date] = { post: "", max: raw[date], start: "08:00", end: "21:00" };
+        }
+      });
+      return raw;
+    }
+
+    // Đổ danh sách ngày đúng theo ca Admin đã tạo
+    function loadOpenDates() {
+      const quotas = getQuotas();
+      const dates = Object.keys(quotas).sort();
+      const currentVal = dateSelect.value;
+
+      dateSelect.innerHTML = `<option value="">-- Chọn ngày Admin mở tuyển --</option>`;
+
+      if (dates.length === 0) {
+        slotStatus.innerHTML = `<span style="color:#d97706;">Hiện tại Admin chưa mở ca tuyển nào.</span>`;
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = "Chưa có ca mở";
+        return;
+      }
+
+      dates.forEach(date => {
+        const info = quotas[date];
+        const approved = registrations.filter(r => r.date === date && r.status === "approved").length;
+        const remain = info.max - approved;
+        const postLabel = info.post ? `POST ${info.post} | ` : "";
+
+        const opt = document.createElement("option");
+        opt.value = date;
+        opt.textContent = remain > 0
+          ? `${date} | ${postLabel}${info.start}-${info.end} (Còn trống ${remain}/${info.max} chỗ)`
+          : `${date} | ${postLabel}${info.start}-${info.end} (HẾT CHỖ - ${approved}/${info.max})`;
+        if (remain <= 0) opt.disabled = true;
+        dateSelect.appendChild(opt);
+      });
+
+      if (currentVal && quotas[currentVal]) {
+        dateSelect.value = currentVal;
+      }
+      updateSlotInfo();
+    }
+
+    // Khi chọn ngày -> tự động điền khung giờ bắt đầu/kết thúc
+    function updateSlotInfo() {
+      const quotas = getQuotas();
+      const selectedDate = dateSelect.value;
+
+      if (!selectedDate) {
+        slotStatus.textContent = "Hãy chọn một ngày trong danh sách bên dưới để xem khung giờ và số chỗ trống còn lại.";
+        btnSubmit.disabled = false;
+        btnSubmit.textContent = "Gửi đăng ký ca";
+        return;
+      }
+
+      const info = quotas[selectedDate];
+      document.getElementById("regTime").value = info.start;
+    
+
+      const approvedCount = registrations.filter(r => r.date === selectedDate && r.status === "approved").length;
+      const remain = info.max - approvedCount;
+      const postLabel = info.post ? ` — Kỳ <b>${info.post}</b>` : "";
+
+      if (remain > 0) {
+        slotStatus.innerHTML = `Ngày <b>${selectedDate}</b>${postLabel} (${info.start} - ${info.end}): Đã duyệt <b>${approvedCount}/${info.max}</b> người — <span style="color:#16a34a;">Còn trống ${remain} chỗ</span>.`;
+        btnSubmit.disabled = false;
+        btnSubmit.textContent = "Gửi đăng ký ca";
+      } else {
+        slotStatus.innerHTML = `Ngày <b>${selectedDate}</b>${postLabel} (${info.start} - ${info.end}): Đã đủ <b>${approvedCount}/${info.max}</b> người — <span style="color:#dc2626;">HẾT CHỖ</span>.`;
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = "Đã đủ người (Khóa đăng ký)";
+      }
+    }
+
+    dateSelect.addEventListener("change", updateSlotInfo);
+
+    function statusText(status) {
+      if (status === "approved") return `<span style="color:#16a34a;font-weight:bold;">Đã duyệt</span>`;
+      if (status === "rejected") return `<span style="color:#dc2626;font-weight:bold;">Từ chối</span>`;
+      return `<span style="color:#d97706;font-weight:bold;">Chờ duyệt</span>`;
+    }
+
+   const regListContainer = document.getElementById("regListContainer");
+    const postTabs = document.getElementById("postTabs");
+    let selectedPostTab = null; // Mặc định hiện tất cả, hoặc đổi sang kỳ đầu tiên
+
+    function selectPostTab(postKey) {
+      selectedPostTab = postKey;
+      renderList();
+    }
+
+    function renderList() {
+      if (registrations.length === 0) {
+        postTabs.innerHTML = "";
+        regListContainer.innerHTML = `<p class="center" style="padding: 16px; color: #64748b;">Chưa có đăng ký nào</p>`;
+        return;
+      }
+
+      // 1. Nhóm dữ liệu theo từng kỳ POST
+      const groups = {};
+      registrations.forEach(r => {
+        const postKey = r.post ? String(r.post).trim() : "Chưa phân đợt";
+        if (!groups[postKey]) groups[postKey] = [];
+        groups[postKey].push(r);
+      });
+
+      const postKeys = Object.keys(groups).sort((a, b) =>
+        a.localeCompare(b, "vi", { numeric: true })
+      );
+
+   // Nếu chưa chọn hoặc kỳ đang chọn bị xóa hết dữ liệu thì tự chọn kỳ đầu tiên
+      if (!selectedPostTab || !groups[selectedPostTab]) {
+        selectedPostTab = postKeys[0];
+      }
+
+      // 2. Tạo các nút bấm ở góc phải bên trên
+      const btnStyle = (active) => active
+        ? "background:#2563eb; color:#fff; border:1px solid #2563eb; padding:6px 12px; border-radius:6px; cursor:pointer; font-weight:600; font-size:13px;"
+        : "background:#f8fafc; color:#334155; border:1px solid #cbd5e1; padding:6px 12px; border-radius:6px; cursor:pointer; font-weight:500; font-size:13px;";
+
+      postTabs.innerHTML = postKeys.map(key =>
+        `<button type="button" onclick="selectPostTab('${key}')" style="${btnStyle(selectedPostTab === key)}">POST ${key} (${groups[key].length})</button>`
+      ).join("");
+
+      // 3. Chỉ hiển thị đúng kỳ POST đang chọn
+      const keysToShow = [selectedPostTab];
+
+      regListContainer.innerHTML = keysToShow.map(postKey => {
+        const sorted = [...groups[postKey]].sort((a, b) => {
+          if (a.status === "approved" && b.status === "approved") {
+            return (a.approvedOrder || 0) - (b.approvedOrder || 0);
+          }
+          if (a.status === "approved") return -1;
+          if (b.status === "approved") return 1;
+          return b.id - a.id;
+        });
+
+        const approvedCount = sorted.filter(r => r.status === "approved").length;
+        const rowsHtml = sorted.map(r => `
+          <tr>
+            <td class="center"><b>${r.status === "approved" ? r.approvedOrder : "-"}</b></td>
+            <td>${r.empId ? `${r.empId} - ` : ""}${r.empName}</td>
+            <td class="center">${r.date}</td>
+            <td class="center">${r.start} - ${r.end}</td>
+            <td>${r.note || "-"}</td>
+            <td class="center">${statusText(r.status)}</td>
+          </tr>
+        `).join("");
+
+        return `
+          <div style="margin-bottom: 20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; background:#f1f5f9; padding:8px 12px; border-radius:6px 6px 0 0; border:1px solid #cbd5e1; border-bottom:none;">
+              <strong style="color:#0f172a;">📌 Kỳ POST: ${postKey}</strong>
+              <span style="font-size:13px; color:#475569;">Đã duyệt: <b>${approvedCount}</b> / Tổng: <b>${sorted.length}</b></span>
+            </div>
+            <table class="table-clean" style="margin-top:0; border-top-left-radius:0; border-top-right-radius:0;">
+              <thead>
+                <tr>
+                  <th style="width: 60px;">STT</th>
+                  <th>Nhân sự</th>
+                  <th>Ngày làm</th>
+                  <th>Khung giờ</th>
+                  <th>Ghi chú</th>
+                  <th>Trạng thái</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("regForm").addEventListener("submit",async (e) => {
+      e.preventDefault();
+      if (!dateSelect.value) {
+        alert("Vui lòng chọn ngày làm việc!");
+        return;
+      }
+      const empName = nameInput.value.trim();
+      const selectedDate = dateSelect.value;
+
+      // Chặn 1 người đăng ký trùng 2 lần trong cùng 1 ngày (bỏ qua hoa/thường và khoảng trắng thừa)
+      const isDuplicate = registrations.some(r =>
+        r.date === selectedDate &&
+        r.status !== "rejected" &&
+        r.empName.trim().toLowerCase() === empName.toLowerCase()
+      );
+
+      if (isDuplicate) {
+        alert(`Bạn (${empName}) đã đăng ký ngày ${selectedDate} rồi! Mỗi ngày chỉ được đăng ký 1 lần.`);
+        return;
+      }
+
+      const quotas = getQuotas();
+      const selectedInfo = quotas[selectedDate];
+
+      
+
+      registrations.push({
+        id: Date.now(),
+        empId: "",
+        empName: nameInput.value.trim(),
+        post: selectedInfo && selectedInfo.post ? selectedInfo.post : "",
+        date: dateSelect.value,
+        start: document.getElementById("regTime").value,
+        end: selectedInfo ? selectedInfo.end : "21:00",
+        note: document.getElementById("regNote").value.trim(),
+        status: "pending",
+        approvedOrder: null
+      });
+     await dbSave(STORAGE_KEY, registrations);
+      document.getElementById("regNote").value = "";
+      renderList();
+      loadOpenDates();
+      // Chỉ lưu/ghi đè khi nhân sự CÓ chọn ảnh QR mới
+if (regQrBase64) {
+  const existingIdx = qrList.findIndex(
+    item => item.empName.trim().toLowerCase() === empName.toLowerCase()
+  );
+  const qrItem = {
+    id: Date.now(),
+    empName: empName,
+    bankInfo: existingIdx >= 0 ? (qrList[existingIdx].bankInfo || "") : "",
+    image: regQrBase64,
+    updatedAt: new Date().toLocaleDateString("vi-VN")
+  };
+
+  if (existingIdx >= 0) {
+    qrList[existingIdx] = qrItem; // Đã có -> ghi đè ảnh mới
+  } else {
+    qrList.unshift(qrItem); // Chưa có -> thêm mới
+  }
+
+  localStorage.setItem(QR_KEY, JSON.stringify(qrList));
+  if (typeof dbSave === "function") {
+    await dbSave(QR_KEY, qrList);
+  }
+
+  // Xóa tạm ô chọn ảnh sau khi lưu xong
+  if (regQrFile) regQrFile.value = "";
+  regQrBase64 = "";
+  qrHint.innerHTML = `<span style="color:#16a34a;">Đã cập nhật ảnh QR mới cho ${empName}.</span>`;
+}
+      alert("Đã gửi đăng ký ca thành công!");
+    });
+
+      async function initPage() {
+  // Hiện ngay danh sách cũ trong máy
+  renderList();
+  loadOpenDates();
+
+  // Chạy ngầm cập nhật từ Google Sheets
+  const data = await dbLoadAll();
+  if (data) {
+    if (data.havinh_registrations) {
+      registrations = data.havinh_registrations;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(registrations));
+    }
+    if (data[QR_KEY]) {
+      qrList = data[QR_KEY];
+      localStorage.setItem(QR_KEY, JSON.stringify(qrList));
+    }
+    renderList();
+    loadOpenDates();
+  }
+}
+    // Nếu Admin đã đăng nhập trong phiên làm việc này -> hiện lại đủ 3 menu
+    if (sessionStorage.getItem("havinh_admin_ok") === "1") {
+      document.getElementById("navIndex").style.display = "inline-block";
+      document.getElementById("navAdmin").style.display = "inline-block";
+    }
+    function setupTimeCombo(inputId) {
+  const el = document.getElementById(inputId);
+  const picker = document.getElementById(inputId + "_picker");
+  if (!el) return;
+  let oldTime = el.value || "08:00";
+
+  if (picker) {
+    picker.addEventListener("change", function () {
+      if (this.value) {
+        el.value = this.value;
+        oldTime = this.value;
+      }
+    });
+  }
+
+  el.addEventListener("focus", function () {
+    oldTime = this.value || "08:00";
+   
+  });
+
+  el.addEventListener("input", function () {
+    let digits = this.value.replace(/\D/g, "").slice(0, 4);
+    let formatted = digits.length > 2
+      ? digits.slice(0, 2) + ":" + digits.slice(2)
+      : digits;
+    if (this.value !== formatted) {
+      this.value = formatted;
+    }
+    const end = this.value.length;
+    this.setSelectionRange(end, end);
+  });
+
+  el.addEventListener("blur", function () {
+    let v = this.value.replace(/\D/g, "");
+    if (!v) {
+      this.value = oldTime;
+      return;
+    }
+    if (v.length === 1) v = "0" + v + "00";
+    else if (v.length === 2) v = v + "00";
+    else if (v.length === 3) v = "0" + v;
+    const h = Math.min(23, parseInt(v.slice(0, 2), 10) || 0);
+    const m = Math.min(59, parseInt(v.slice(2, 4), 10) || 0);
+    const finalTime = String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+    this.value = finalTime;
+    if (picker) picker.value = finalTime;
+  });
+}
+
+// Chạy cho ô Giờ bắt đầu trên trang đăng ký ca
+setupTimeCombo("quotaStart");
+setupTimeCombo("regTime");
+    initPage();
+  </script>
+</body>
+</html>

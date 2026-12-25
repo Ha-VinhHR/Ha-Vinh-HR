@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Duyệt Ca - Hà Vinh</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+  .time-combo {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.time-combo input[type="text"] {
+  width: 100%;
+  padding-right: 40px;
+}
+.time-picker-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  font-size: 16px;
+  padding: 4px;
+  line-height: 1;
+  pointer-events: none; /* Để cú click đi thẳng xuống ô time ở bên dưới */
+  z-index: 1;
+}
+.hidden-time-picker {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 2; /* Nằm trên icon để nhận click trực tiếp */
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <nav class="navbar no-print">
+     
+      <span class="brand">Hà Vinh HR</span>
+       <a href="qr-luong.html">Mã QR lương</a>
+      <a href="index.html">Tính lương & Sao kê</a>
+      <a href="dang-ky-ca.html">Đăng ký ca</a>
+      <a href="duyet-ca.html" class="active">Admin duyệt ca</a>
+      <a id="navLogout" href="#" onclick="adminLogout(event)" style="padding: 8px 14px; border-radius: 8px; border: 1px solid #ef4444; color: #fca5a5; text-decoration: none; font-size: 14px; font-weight: 500;">Đăng xuất</a>
+    </nav>
+
+    <header>
+      <h1>Trang Admin — Duyệt Ca Làm Việc</h1>
+    </header>
+
+    <!-- 1. Admin tự tạo số lượng cần tuyển cho từng ngày -->
+    <section class="card">
+      <h2>1. Tạo Kỳ POST</h2>
+      <form id="quotaForm" class="grid-3-even" style="align-items: end;">
+        <label>Kỳ POST (số bao nhiêu)
+          <input type="text" id="quotaPost" placeholder="VD: POST 26" required />
+        </label>
+        <label>Ngày làm việc
+          <input type="date" id="quotaDate" required />
+        </label>
+        <label>Số lượng cần tuyển (người)
+          <input type="number" id="quotaMax" min="1" placeholder="VD: 5" required />
+        </label>
+      <label>Giờ bắt đầu
+  <input type="time" id="quotaStart" value="08:00" required />
+</label>
+
+<label>Giờ kết thúc
+  <input type="time" id="quotaEnd" value="21:00" required />
+</label>
+        <div style="display: flex; gap: 8px; grid-column: span 2;">
+          <button type="submit" id="btnSaveQuota" class="btn-primary" style="height: 40px;">Lưu ca làm việc</button>
+          <button type="button" id="btnCancelEdit" class="btn-secondary" style="height: 40px; display: none;">Hủy sửa</button>
+        </div>
+      </form>
+
+      <table class="table-clean" style="margin-top: 16px;">
+        <thead>
+          <tr>
+            <th>Kỳ POST</th>
+            <th>Ngày làm việc</th>
+            <th>Khung giờ</th>
+            <th>Số lượng</th>
+            <th>Đã duyệt</th>
+            <th style="width: 150px;">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody id="quotaList"></tbody>
+      </table>
+    </section>
+
+    <!-- 2. Danh sách đăng ký ca -->
+    <section class="card">
+      <h2>2. Danh sách đăng ký ca (Duyệt trước có số trước từ 1 → trở lên)</h2>
+      <table class="table-clean">
+        <thead>
+          <tr>
+            <th style="width: 60px;">STT</th>
+            <th>Nhân sự</th>
+            <th>Đợt</th>
+            <th>Ngày làm</th>
+            <th>Khung giờ</th>
+            <th>Ghi chú</th>
+            <th>Trạng thái</th>
+            <th style="width: 190px;">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody id="adminList"></tbody>
+      </table>
+    </section>
+  </div>
+
+  
+  <script src="api.js"></script>
+  
+  <script>
+
+    function adminLogout(e) {
+  e.preventDefault();
+  sessionStorage.removeItem("havinh_admin_ok");
+  window.location.replace("dang-ky-ca.html");
+}
+
+if (sessionStorage.getItem("havinh_admin_ok") !== "1") {
+  window.location.replace("dang-ky-ca.html");
+}
+  
+
+    const REG_KEY = "havinh_registrations";
+    const SHIFT_KEY = "havinh_shifts";
+    const QUOTA_KEY = "havinh_quotas";
+
+    const adminList = document.getElementById("adminList");
+    const quotaListEl = document.getElementById("quotaList");
+
+    let registrations = JSON.parse(localStorage.getItem(REG_KEY)) || [];
+    let quotas = JSON.parse(localStorage.getItem(QUOTA_KEY)) || {};
+
+    function toMinutes(timeStr) {
+      const [h, m] = timeStr.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function statusBadge(status) {
+      if (status === "approved") return `<span style="color:#16a34a;font-weight:bold;">Đã duyệt</span>`;
+      if (status === "rejected") return `<span style="color:#dc2626;font-weight:bold;">Từ chối</span>`;
+      return `<span style="color:#d97706;font-weight:bold;">Chờ duyệt</span>`;
+    }
+
+    function renderQuotas() {
+      const entries = Object.entries(quotas).sort();
+      if (entries.length === 0) {
+        quotaListEl.innerHTML = `<tr><td colspan="6" class="center"><i>Chưa có ca làm việc nào được tạo.</i></td></tr>`;
+        return;
+      }
+      quotaListEl.innerHTML = entries.map(([date, info]) => {
+        const postName = typeof info === "object" && info.post ? info.post : "Chưa đặt";
+        const start = typeof info === "object" && info.start ? info.start : "08:00";
+        const end = typeof info === "object" && info.end ? info.end : "21:00";
+        const max = typeof info === "object" ? info.max : info;
+        const approved = registrations.filter(r => r.date === date && r.status === "approved").length;
+
+        return `
+          <tr>
+            <td class="center"><b>${postName}</b></td>
+            <td class="center">${date}</td>
+            <td class="center">${start} - ${end}</td>
+            <td class="center">${max} người</td>
+            <td class="center">${approved}/${max}</td>
+            <td class="center">
+              <button class="btn-secondary" onclick="editQuota('${date}')">Sửa</button>
+              <button class="btn-danger" onclick="deleteQuota('${date}')">Xóa</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    let editingDate = null;
+
+    document.getElementById("quotaForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const p = document.getElementById("quotaPost").value.trim();
+      const d = document.getElementById("quotaDate").value;
+      const m = Number(document.getElementById("quotaMax").value);
+      const s = document.getElementById("quotaStart").value;
+      const en = document.getElementById("quotaEnd").value;
+
+      if (editingDate && editingDate !== d) {
+        delete quotas[editingDate];
+      }
+
+      quotas[d] = { post: p, max: m, start: s, end: en };
+      const btn = document.getElementById("btnSaveQuota");
+      btn.disabled = true;
+      btn.textContent = "Đang lưu...";
+      await dbSave(QUOTA_KEY, quotas);
+      btn.disabled = false;
+
+      resetQuotaForm();
+      renderQuotas();
+    });
+
+    window.editQuota = function(date) {
+      const info = quotas[date];
+      if (!info) return;
+      editingDate = date;
+      document.getElementById("quotaPost").value = (typeof info === "object" && info.post) ? info.post : "";
+      document.getElementById("quotaDate").value = date;
+      document.getElementById("quotaMax").value = typeof info === "object" ? info.max : info;
+      document.getElementById("quotaStart").value = (typeof info === "object" && info.start) ? info.start : "08:00";
+      document.getElementById("quotaEnd").value = (typeof info === "object" && info.end) ? info.end : "21:00";
+      document.getElementById("btnSaveQuota").textContent = "Cập nhật ca";
+      document.getElementById("btnCancelEdit").style.display = "inline-block";
+    };
+
+    window.deleteQuota = async function(date) {
+      if (!confirm(`Bạn có chắc muốn xóa ca ngày ${date}?`)) return;
+      delete quotas[date];
+      await dbSave(QUOTA_KEY, quotas);
+      if (editingDate === date) resetQuotaForm();
+      renderQuotas();
+    };
+
+    function resetQuotaForm() {
+      editingDate = null;
+      document.getElementById("quotaPost").value = "";
+      document.getElementById("quotaDate").value = "";
+      document.getElementById("quotaMax").value = "";
+      document.getElementById("quotaStart").value = "08:00";
+      document.getElementById("quotaEnd").value = "21:00";
+      document.getElementById("btnSaveQuota").textContent = "Lưu ca làm việc";
+      document.getElementById("btnCancelEdit").style.display = "none";
+    }
+
+    document.getElementById("btnCancelEdit").addEventListener("click", resetQuotaForm);
+
+    function renderAdmin() {
+      const sorted = [...registrations].sort((a, b) => {
+        if (a.status === "approved" && b.status === "approved") {
+          return (a.approvedOrder || 0) - (b.approvedOrder || 0);
+        }
+        if (a.status === "approved") return -1;
+        if (b.status === "approved") return 1;
+        return a.id - b.id;
+      });
+
+      adminList.innerHTML = sorted.length === 0
+        ? `<tr><td colspan="8" class="center">Chưa có yêu cầu đăng ký ca nào</td></tr>`
+        : sorted.map(r => `
+            <tr>
+              <td class="center"><b>${r.status === "approved" ? r.approvedOrder : "-"}</b></td>
+              <td>${r.empId ? `${r.empId} - ` : ""}${r.empName}</td>
+              <td class="center">${r.post || "-"}</td>
+              <td class="center">${r.date}</td>
+              <td class="center">${r.start} - ${r.end}</td>
+              <td>${r.note || "-"}</td>
+              <td class="center">${statusBadge(r.status)}</td>
+              <td class="center">
+                <div style="display: flex; gap: 6px; justify-content: center; flex-wrap: nowrap;">
+                  ${r.status === "pending" ? `
+                    <button class="btn-success" onclick="approve(${r.id})" style="padding: 6px 10px; white-space: nowrap;">Duyệt</button>
+                    <button class="btn-danger" onclick="reject(${r.id})" style="padding: 6px 10px; white-space: nowrap;">Từ chối</button>
+                  ` : ""}
+                  <button class="btn-secondary" onclick="removeReg(${r.id})" style="padding: 6px 10px; white-space: nowrap;">Xóa</button>
+                </div>
+              </td>
+            </tr>
+          `).join("");
+    }
+
+    window.approve = async function(regId) {
+      const r = registrations.find(x => x.id === regId);
+      if (!r) return;
+
+      const approvedSameDay = registrations.filter(x => x.date === r.date && x.status === "approved");
+      r.status = "approved";
+      r.approvedOrder = approvedSameDay.length + 1;
+      await dbSave(REG_KEY, registrations);
+
+      const shifts = JSON.parse(localStorage.getItem(SHIFT_KEY)) || [];
+      const startMin = toMinutes(r.start);
+      const endMin = toMinutes(r.end);
+      const hours = (endMin - startMin) / 60;
+      const isFullShift = startMin >= 8 * 60 && startMin <= 9 * 60 && endMin >= 21 * 60;
+
+      shifts.push({
+        date: r.date,
+        start: r.start,
+        end: r.end,
+        meal: hours >= 8,
+        nightOver8: isFullShift || (hours >= 8 && endMin > 17 * 60),
+        nightUnder8: hours < 8 && endMin > 17 * 60
+      });
+      localStorage.setItem(SHIFT_KEY, JSON.stringify(shifts));
+
+      renderAdmin();
+      renderQuotas();
+      alert(`Đã duyệt! ${r.empName} được xếp số ${r.approvedOrder} cho ngày ${r.date}.`);
+    };
+
+    window.reject = async function(regId) {
+      const r = registrations.find(x => x.id === regId);
+      if (r) r.status = "rejected";
+      await dbSave(REG_KEY, registrations);
+      renderAdmin();
+    };
+
+    window.removeReg = async function(regId) {
+      if (!confirm("Bạn có chắc muốn xóa lượt đăng ký này?")) return;
+      registrations = registrations.filter(x => x.id !== regId);
+      await dbSave(REG_KEY, registrations);
+      renderAdmin();
+      renderQuotas();
+    };
+
+  async function initPage() {
+  // 1. HIỆN NGAY dữ liệu đang có trong máy (localStorage) -> không bị màn hình chờ
+  renderQuotas();
+  renderAdmin();
+
+  // 2. Âm thầm đồng bộ dữ liệu mới nhất từ Google Sheets ở nền
+  const data = await dbLoadAll();
+  if (data) {
+    if (data.havinh_quotas) {
+      quotas = data.havinh_quotas;
+      localStorage.setItem(QUOTA_KEY, JSON.stringify(quotas));
+    }
+    if (data.havinh_registrations) {
+      registrations = data.havinh_registrations;
+      localStorage.setItem(REG_KEY, JSON.stringify(registrations));
+    }
+    // 3. Cập nhật lại bảng nếu có thay đổi mới
+    renderQuotas();
+    renderAdmin();
+  }
+}
+function setupTimeCombo(inputId) {
+  const el = document.getElementById(inputId);
+  const picker = document.getElementById(inputId + "_picker");
+  if (!el) return;
+  let oldTime = el.value || "08:00";
+
+  // Khi bấm chọn trên đồng hồ -> tự điền thẳng vào ô gõ tay
+  if (picker) {
+    picker.addEventListener("change", function () {
+      if (this.value) {
+        el.value = this.value;
+        oldTime = this.value;
+      }
+    });
+  }
+
+  // Nhấn vào ô để gõ tay -> lưu giờ cũ và xóa trắng để gõ mới
+  el.addEventListener("focus", function () {
+    oldTime = this.value || "08:00";
+  
+  });
+
+  // Gõ 4 số tự chèn dấu ":" và luôn khóa con trỏ ở cuối ô
+  el.addEventListener("input", function () {
+    let digits = this.value.replace(/\D/g, "").slice(0, 4);
+    let formatted = digits.length > 2
+      ? digits.slice(0, 2) + ":" + digits.slice(2)
+      : digits;
+
+    if (this.value !== formatted) {
+      this.value = formatted;
+    }
+    const end = this.value.length;
+    this.setSelectionRange(end, end);
+  });
+
+  // Rời ô -> trống thì trả lại giờ cũ, có số thì chuẩn hóa HH:MM
+  el.addEventListener("blur", function () {
+    let v = this.value.replace(/\D/g, "");
+    if (!v) {
+      this.value = oldTime;
+      return;
+    }
+    if (v.length === 1) v = "0" + v + "00";
+    else if (v.length === 2) v = v + "00";
+    else if (v.length === 3) v = "0" + v;
+    const h = Math.min(23, parseInt(v.slice(0, 2), 10) || 0);
+    const m = Math.min(59, parseInt(v.slice(2, 4), 10) || 0);
+    const finalTime = String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+    this.value = finalTime;
+    if (picker) picker.value = finalTime;
+    });
+}
+
+setupTimeCombo("quotaStart");
+setupTimeCombo("quotaEnd");
+    initPage();
+  </script>
+</body>
+</html>

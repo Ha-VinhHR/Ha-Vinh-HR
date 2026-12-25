@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mã QR Nhận Lương - Hà Vinh</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .qr-name-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .qr-name-btn {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .qr-name-btn:hover {
+      background: #2563eb;
+      color: #fff;
+      border-color: #2563eb;
+    }
+    .preview-box {
+      margin-top: 10px;
+      text-align: center;
+      display: none;
+    }
+    .preview-box img {
+      max-width: 220px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+    }
+    /* Hộp thoại phóng to ảnh QR khi bấm vào tên */
+    .qr-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.75);
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      padding: 16px;
+    }
+    .qr-modal.show {
+      display: flex;
+    }
+    .qr-modal-content {
+      background: #fff;
+      padding: 18px;
+      border-radius: 12px;
+      max-width: 360px;
+      width: 100%;
+      text-align: center;
+    }
+    .qr-modal-content img {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="navbar no-print">
+      <span class="brand">Hà Vinh HR</span>
+      <a href="index.html" id="navIndex" style="display: none;">Tính lương & Sao kê</a>
+      <a id="navAdminLogin" href="admin-login.html" style="padding: 8px 14px; border-radius: 8px; border: 1px solid #475569; color: #e2e8f0; text-decoration: none; font-size: 14px; font-weight: 500;">Admin</a>
+      <a href="dang-ky-ca.html">Đăng ký ca</a>
+      <a href="qr-luong.html" class="active">Mã QR lương</a>
+      <a href="duyet-ca.html" id="navAdmin" style="display: none;">Admin duyệt ca</a>
+      <a id="navLogout" href="#" onclick="adminLogout(event)" style="padding: 8px 14px; border-radius: 8px; border: 1px solid #ef4444; color: #fca5a5; text-decoration: none; font-size: 14px; font-weight: 500; display: none;">Đăng xuất</a>
+    </nav>
+
+    <header>
+      <h1>Mã QR Nhận Lương — Hà Vinh</h1>
+      <p>Nhấn vào tên nhân sự để hiện ảnh mã QR chuyển khoản nhanh.</p>
+    </header>
+
+    <!-- Form tải/cập nhật ảnh QR -->
+    <section class="card">
+      <h2>1. Tải lên hoặc cập nhật ảnh QR</h2>
+      <form id="qrForm" class="grid-3-even">
+        <label>Họ và tên nhân sự
+          <input type="text" id="qrEmpName" placeholder="Nhập họ tên của bạn" required />
+        </label>
+        <label>Ngân hàng & Số tài khoản (tùy chọn)
+          <input type="text" id="qrBankInfo" placeholder="VD: MB Bank - 0123456789" />
+        </label>
+        <label>Chọn ảnh mã QR (PNG / JPG)
+          <input type="file" id="qrFile" accept="image/*" required style="padding-top: 7px;" />
+        </label>
+
+        <div id="previewBox" class="preview-box" style="grid-column: 1 / -1;">
+          <p style="margin: 0 0 6px; font-size: 13px; color: #475569;"><strong>Xem trước ảnh QR:</strong></p>
+          <img id="previewImg" src="" alt="Xem trước mã QR" />
+        </div>
+
+        <div style="grid-column: 1 / -1;">
+          <button type="submit" class="btn-primary">Lưu & Cập nhật mã QR</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Danh sách tên nhân sự (bấm vào tên hiện ảnh QR) -->
+    <section class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <h2 style="margin:0;">2. Danh sách nhân sự (Nhấn vào tên để xem QR)</h2>
+        <input type="text" id="searchQr" placeholder="Tìm theo tên nhân sự..." style="max-width: 260px;" />
+      </div>
+      <div id="qrListContainer" class="qr-name-list"></div>
+    </section>
+  </div>
+
+  <!-- Hộp thoại phóng to ảnh QR -->
+  <div id="qrModal" class="qr-modal" onclick="closeQrModal()">
+    <div class="qr-modal-content" onclick="event.stopPropagation()">
+      <h3 id="modalTitle" style="margin: 0 0 6px;"></h3>
+      <p id="modalBank" style="margin: 0 0 12px; color: #475569; font-size: 14px;"></p>
+      <img id="modalImg" src="" alt="Mã QR chuyển khoản" />
+      <div style="display:flex; gap:8px; justify-content:center;">
+        <button type="button" id="modalDeleteBtn" class="btn-danger" style="display:none; flex:1;">Xóa mã QR</button>
+        <button type="button" class="btn-secondary" onclick="closeQrModal()" style="flex:1;">Đóng lại</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="api.js"></script>
+  <script>
+    const isAdmin = sessionStorage.getItem("havinh_admin_ok") === "1";
+    const navIndex = document.getElementById("navIndex");
+    const navAdmin = document.getElementById("navAdmin");
+    const navAdminLogin = document.getElementById("navAdminLogin");
+    const navLogout = document.getElementById("navLogout");
+
+    if (navIndex) navIndex.style.display = isAdmin ? "" : "none";
+    if (navAdmin) navAdmin.style.display = isAdmin ? "" : "none";
+    if (navAdminLogin) navAdminLogin.style.display = isAdmin ? "none" : "";
+    if (navLogout) navLogout.style.display = isAdmin ? "" : "none";
+
+    function adminLogout(e) {
+      e.preventDefault();
+      sessionStorage.removeItem("havinh_admin_ok");
+      window.location.replace("qr-luong.html");
+    }
+
+    const QR_KEY = "havinh_qr_list";
+    let qrList = JSON.parse(localStorage.getItem(QR_KEY)) || [];
+    let currentBase64 = "";
+
+    const qrFileInput = document.getElementById("qrFile");
+    const previewBox = document.getElementById("previewBox");
+    const previewImg = document.getElementById("previewImg");
+    const qrListContainer = document.getElementById("qrListContainer");
+    const searchQr = document.getElementById("searchQr");
+
+    qrFileInput.addEventListener("change", function () {
+      const file = this.files[0];
+      if (!file) {
+        previewBox.style.display = "none";
+        currentBase64 = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        currentBase64 = e.target.result;
+        previewImg.src = currentBase64;
+        previewBox.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("qrForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const empName = document.getElementById("qrEmpName").value.trim();
+      const bankInfo = document.getElementById("qrBankInfo").value.trim();
+
+      if (!currentBase64) {
+        alert("Vui lòng chọn ảnh mã QR!");
+        return;
+      }
+
+      const existingIdx = qrList.findIndex(
+        item => item.empName.trim().toLowerCase() === empName.toLowerCase()
+      );
+      const newItem = {
+        id: Date.now(),
+        empName,
+        bankInfo,
+        image: currentBase64,
+        updatedAt: new Date().toLocaleDateString("vi-VN")
+      };
+
+      if (existingIdx >= 0) {
+        qrList[existingIdx] = newItem;
+      } else {
+        qrList.unshift(newItem);
+      }
+
+      localStorage.setItem(QR_KEY, JSON.stringify(qrList));
+      if (typeof dbSave === "function") {
+        await dbSave(QR_KEY, qrList);
+      }
+
+      this.reset();
+      previewBox.style.display = "none";
+      currentBase64 = "";
+      renderQrList();
+      alert("Đã lưu ảnh mã QR thành công!");
+    });
+
+    async function deleteQr(id) {
+      if (!confirm("Bạn có chắc muốn xóa mã QR này?")) return;
+      qrList = qrList.filter(item => item.id !== id);
+      localStorage.setItem(QR_KEY, JSON.stringify(qrList));
+      if (typeof dbSave === "function") {
+        await dbSave(QR_KEY, qrList);
+      }
+      closeQrModal();
+      renderQrList();
+    }
+
+    function openQrModal(id) {
+      const item = qrList.find(x => x.id === id);
+      if (!item) return;
+      document.getElementById("modalTitle").textContent = item.empName;
+      document.getElementById("modalBank").textContent = item.bankInfo
+        ? `${item.bankInfo} (Cập nhật: ${item.updatedAt || ""})`
+        : `Cập nhật: ${item.updatedAt || "Mới nhất"}`;
+      document.getElementById("modalImg").src = item.image;
+
+      const delBtn = document.getElementById("modalDeleteBtn");
+      if (isAdmin) {
+        delBtn.style.display = "";
+        delBtn.onclick = () => deleteQr(item.id);
+      } else {
+        delBtn.style.display = "none";
+      }
+
+      document.getElementById("qrModal").classList.add("show");
+    }
+
+    function closeQrModal() {
+      document.getElementById("qrModal").classList.remove("show");
+    }
+
+    function renderQrList() {
+      const keyword = searchQr.value.trim().toLowerCase();
+      const filtered = qrList.filter(item =>
+        item.empName.toLowerCase().includes(keyword) ||
+        (item.bankInfo || "").toLowerCase().includes(keyword)
+      );
+
+      if (filtered.length === 0) {
+        qrListContainer.innerHTML = `<p style="color:#64748b; padding:12px;">Chưa có nhân sự nào gửi mã QR.</p>`;
+        return;
+      }
+
+      qrListContainer.innerHTML = filtered.map(item => `
+        <button type="button" class="qr-name-btn" onclick="openQrModal(${item.id})">
+          ${item.empName}
+        </button>
+      `).join("");
+    }
+
+    searchQr.addEventListener("input", renderQrList);
+
+    async function initQrPage() {
+      if (typeof dbLoadAll === "function") {
+        const data = await dbLoadAll();
+        if (data && data[QR_KEY]) {
+          qrList = data[QR_KEY];
+        }
+      }
+      renderQrList();
+    }
+
+    initQrPage();
+  </script>
+</body>
+</html>
