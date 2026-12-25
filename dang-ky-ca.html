@@ -6,6 +6,25 @@
   <title>Đăng Ký Ca Làm - Hà Vinh</title>
   <link rel="stylesheet" href="style.css" />
   <style>
+    .table-clean {
+    display: table !important;
+    width: 100% !important;
+    border-collapse: collapse !important;
+    table-layout: auto !important;
+  }
+  .table-clean thead {
+    display: table-header-group !important;
+  }
+  .table-clean tbody {
+    display: table-row-group !important;
+  }
+  .table-clean tr {
+    display: table-row !important;
+  }
+  .table-clean th:not(.print-only),
+  .table-clean td:not(.print-only) {
+    display: table-cell !important;
+  }
   .time-combo {
     position: relative;
     display: flex;
@@ -39,6 +58,55 @@
     cursor: pointer;
     z-index: 2;
   }
+   /* Mặc định trên web ẩn các cột chỉ dùng để in */
+  .print-only {
+    display: none;
+  }
+
+  @media print {
+    .navbar, header, .no-print, #slotBanner, #regForm {
+      display: none !important;
+    }
+    .card:not(.print-area) {
+      display: none !important;
+    }
+    tr.hide-on-print {
+      display: none !important;
+    }
+    body, .container, .card.print-area {
+      margin: 0 !important;
+      padding: 0 !important;
+      box-shadow: none !important;
+      border: none !important;
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+    table {
+      width: 100% !important;
+      border-collapse: collapse !important;
+    }
+    th, td {
+      border: 1px solid #000 !important;
+      padding: 8px !important;
+      color: #000 !important;
+    }
+   
+ 
+    /* Khi in: ẩn cột trên web (Khung giờ, Ghi chú, Trạng thái) */
+    .screen-only {
+      display: none !important;
+    }
+    /* Khi in: hiện cột Giờ vào, Giờ ra, Ký tên xác nhận */
+    .print-only {
+      display: table-cell !important;
+    }
+    /* Tăng chiều cao dòng khi in để đủ chỗ ký tên */
+    .print-area tbody td {
+      height: 42px !important;
+      vertical-align: middle !important;
+    }
+  }
+  
 </style>
 </head>
 <body>
@@ -46,12 +114,13 @@
    <nav class="navbar no-print">
    
       <span class="brand">Hà Vinh HR</span>
-       <a href="qr-luong.html">Mã QR lương</a>
+      <a href="qr-luong.html" id="navQr" style="display: none;">Mã QR lương</a>
       <a href="index.html" id="navIndex" style="display: none;">Tính lương & Sao kê</a>
      <a id="navAdminLogin" href="admin-login.html" style="padding: 8px 14px; border-radius: 8px; border: 1px solid #475569; color: #e2e8f0; text-decoration: none; font-size: 14px; font-weight: 500;">Admin</a>
       <a href="dang-ky-ca.html" class="active">Đăng ký ca</a>
       <a href="duyet-ca.html" id="navAdmin" style="display: none;">Admin duyệt ca</a>
       <a id="navLogout" href="#" onclick="adminLogout(event)" style="padding: 8px 14px; border-radius: 8px; border: 1px solid #ef4444; color: #fca5a5; text-decoration: none; font-size: 14px; font-weight: 500;">Đăng xuất</a>
+      
     </nav>
 
     <header>
@@ -80,6 +149,9 @@
               <label>Ghi chú (nếu có)
           <input type="text" id="regNote" placeholder="VD: Xin vào trễ 15p" />
         </label>
+        <label>Ngân hàng & Số tài khoản (không bắt buộc)
+          <input type="text" id="regBankInfo" placeholder="VD: MB Bank - 0123456789" />
+        </label>
         <label>Ảnh QR nhận lương (không bắt buộc)
         <input type="file" id="regQrFile" accept="image/*" style="padding-top: 6px;" />
         <small id="qrHint" style="display:block; color:#64748b; margin-top:4px; font-weight:normal;">
@@ -91,17 +163,60 @@
         </div>
       </form>
     </section>
+    
 
-    <section class="card">
+<section class="card print-area">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
         <h2 style="margin:0;">Danh sách đăng ký</h2>
-        <div id="postTabs" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <div id="postTabs" class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+          <button type="button" class="no-print" onclick="printApprovedList()" style="padding:7px 14px; border-radius:6px; border:none; cursor:pointer; background:#16a34a; color:#fff; font-weight:600; font-size:13px;">
+            In danh sách / PDF
+          </button>
+        </div>
       </div>
       <div id="regListContainer"></div>
     </section>
   </div>
 <script src="api.js"></script>
   <script>
+
+    function printApprovedList() {
+  const rows = document.querySelectorAll(".print-area tbody tr");
+  let count = 0;
+
+  rows.forEach(tr => {
+    const cells = tr.querySelectorAll("td");
+    if (cells.length === 0) return;
+
+    const sttText = cells[0].innerText.trim(); // Cột 1: STT
+    const rowText = tr.innerText.toLowerCase();
+
+    // Điều kiện: có STT hợp lệ (số) và trạng thái là "Đã duyệt"
+    const hasStt = sttText !== "" && sttText !== "-" && /\d/.test(sttText);
+    const isApproved = rowText.includes("đã duyệt");
+
+    if (hasStt && isApproved) {
+      tr.classList.remove("hide-on-print");
+      count++;
+    } else {
+      tr.classList.add("hide-on-print");
+    }
+  });
+
+  if (count === 0) {
+    alert("Không có nhân sự nào đã duyệt và có STT để in!");
+    rows.forEach(tr => tr.classList.remove("hide-on-print"));
+    return;
+  }
+
+  window.print();
+
+  // Trả lại hiển thị bình thường sau khi đóng hộp thoại in
+  setTimeout(() => {
+    rows.forEach(tr => tr.classList.remove("hide-on-print"));
+  }, 500);
+}
 const timeInput = document.getElementById("regTime");
 if (timeInput) {
   let oldTime = timeInput.value || "08:00";
@@ -140,6 +255,8 @@ if (timeInput) {
 
 const navIndex = document.getElementById("navIndex");
 const navAdmin = document.getElementById("navAdmin");
+const navQr = document.getElementById("navQr");
+if (navQr) navQr.style.display = isAdmin ? "" : "none";
 const navAdminLogin = document.getElementById("navAdminLogin");
 const navLogout = document.getElementById("navLogout");
 
@@ -180,15 +297,26 @@ if (regQrFile) {
   });
 }
 
-// Khi nhập tên xong -> báo xem người này đã từng lưu QR chưa
+const regBankInput = document.getElementById("regBankInfo");
+
 nameInput.addEventListener("blur", function () {
   const empName = this.value.trim().toLowerCase();
-  if (!empName || regQrBase64) return;
-  const hasQr = qrList.some(item => item.empName.trim().toLowerCase() === empName);
-  if (hasQr) {
-    qrHint.innerHTML = `<span style="color:#2563eb;">Đã có sẵn ảnh QR của bạn trên hệ thống (không cần tải lại).</span>`;
-  } else {
-    qrHint.innerHTML = `Nếu bạn đã gửi QR trước đó thì có thể bỏ qua. Tải ảnh mới sẽ tự động ghi đè ảnh cũ.`;
+  if (!empName) return;
+
+  const existing = qrList.find(item => item.empName.trim().toLowerCase() === empName);
+  if (existing) {
+    const infoParts = [];
+    if (existing.image && !regQrBase64) infoParts.push("ảnh QR");
+    if (existing.bankInfo && regBankInput && !regBankInput.value.trim()) {
+      infoParts.push(`STK (${existing.bankInfo})`);
+    }
+    if (infoParts.length > 0) {
+      qrHint.innerHTML = `<span style="color:#2563eb;">Đã có sẵn ${infoParts.join(" và ")} trên hệ thống — không cần nhập lại.</span>`;
+      return;
+    }
+  }
+  if (!regQrBase64) {
+    qrHint.innerHTML = `Nếu bạn đã gửi QR/STK trước đó thì có thể bỏ qua. Nhập hoặc tải mới sẽ tự động ghi đè thông tin cũ.`;
   }
 });
 
@@ -226,6 +354,7 @@ nameInput.addEventListener("blur", function () {
 
       dates.forEach(date => {
         const info = quotas[date];
+        if (!info) return;
         const approved = registrations.filter(r => r.date === date && r.status === "approved").length;
         const remain = info.max - approved;
         const postLabel = info.post ? `POST ${info.post} | ` : "";
@@ -340,14 +469,19 @@ nameInput.addEventListener("blur", function () {
         });
 
         const approvedCount = sorted.filter(r => r.status === "approved").length;
-        const rowsHtml = sorted.map(r => `
+       const rowsHtml = sorted.map(r => `
           <tr>
             <td class="center"><b>${r.status === "approved" ? r.approvedOrder : "-"}</b></td>
             <td>${r.empId ? `${r.empId} - ` : ""}${r.empName}</td>
             <td class="center">${r.date}</td>
-            <td class="center">${r.start} - ${r.end}</td>
-            <td>${r.note || "-"}</td>
-            <td class="center">${statusText(r.status)}</td>
+            <!-- Cột chỉ hiện trên WEB -->
+            <td class="center screen-only">${r.start} - ${r.end}</td>
+            <td class="screen-only">${r.note || "-"}</td>
+            <td class="center screen-only">${statusText(r.status)}</td>
+            <!-- Cột chỉ hiện khi IN RA GIẤY -->
+            <td class="center print-only" style="width: 90px;"></td>
+            <td class="center print-only" style="width: 90px;"></td>
+            <td class="center print-only" style="width: 140px;"></td>
           </tr>
         `).join("");
 
@@ -357,15 +491,20 @@ nameInput.addEventListener("blur", function () {
               <strong style="color:#0f172a;">📌 Kỳ POST: ${postKey}</strong>
               <span style="font-size:13px; color:#475569;">Đã duyệt: <b>${approvedCount}</b> / Tổng: <b>${sorted.length}</b></span>
             </div>
-            <table class="table-clean" style="margin-top:0; border-top-left-radius:0; border-top-right-radius:0;">
+            <table class="table-clean" style="width:100%; margin-top:0; border-top-left-radius:0; border-top-right-radius:0;">
               <thead>
                 <tr>
-                  <th style="width: 60px;">STT</th>
+                  <th style="width: 55px;">STT</th>
                   <th>Nhân sự</th>
-                  <th>Ngày làm</th>
-                  <th>Khung giờ</th>
-                  <th>Ghi chú</th>
-                  <th>Trạng thái</th>
+                  <th style="width: 110px;">Ngày làm</th>
+                  <!-- Tiêu đề chỉ hiện trên WEB -->
+                  <th class="screen-only">Khung giờ</th>
+                  <th class="screen-only">Ghi chú</th>
+                  <th class="screen-only">Trạng thái</th>
+                  <!-- Tiêu đề chỉ hiện khi IN RA GIẤY -->
+                  <th class="print-only" style="width: 90px;">Giờ vào</th>
+                  <th class="print-only" style="width: 90px;">Giờ ra</th>
+                  <th class="print-only" style="width: 140px;">Ký tên xác nhận</th>
                 </tr>
               </thead>
               <tbody>${rowsHtml}</tbody>
@@ -418,22 +557,27 @@ nameInput.addEventListener("blur", function () {
       renderList();
       loadOpenDates();
       // Chỉ lưu/ghi đè khi nhân sự CÓ chọn ảnh QR mới
-if (regQrBase64) {
+const newBankInfo = regBankInput ? regBankInput.value.trim() : "";
+
+// Chỉ lưu/ghi đè khi nhân sự CÓ chọn ảnh QR mới HOẶC CÓ nhập STK mới
+if (regQrBase64 || newBankInfo) {
   const existingIdx = qrList.findIndex(
     item => item.empName.trim().toLowerCase() === empName.toLowerCase()
   );
+  const oldItem = existingIdx >= 0 ? qrList[existingIdx] : {};
+
   const qrItem = {
     id: Date.now(),
     empName: empName,
-    bankInfo: existingIdx >= 0 ? (qrList[existingIdx].bankInfo || "") : "",
-    image: regQrBase64,
+    bankInfo: newBankInfo || oldItem.bankInfo || "", // Không nhập mới -> giữ nguyên STK cũ
+    image: regQrBase64 || oldItem.image || "",       // Không tải ảnh mới -> giữ nguyên QR cũ
     updatedAt: new Date().toLocaleDateString("vi-VN")
   };
 
   if (existingIdx >= 0) {
-    qrList[existingIdx] = qrItem; // Đã có -> ghi đè ảnh mới
+    qrList[existingIdx] = qrItem;
   } else {
-    qrList.unshift(qrItem); // Chưa có -> thêm mới
+    qrList.unshift(qrItem);
   }
 
   localStorage.setItem(QR_KEY, JSON.stringify(qrList));
@@ -441,10 +585,11 @@ if (regQrBase64) {
     await dbSave(QR_KEY, qrList);
   }
 
-  // Xóa tạm ô chọn ảnh sau khi lưu xong
+  // Xóa trắng ô nhập sau khi lưu xong
   if (regQrFile) regQrFile.value = "";
+  if (regBankInput) regBankInput.value = "";
   regQrBase64 = "";
-  qrHint.innerHTML = `<span style="color:#16a34a;">Đã cập nhật ảnh QR mới cho ${empName}.</span>`;
+  qrHint.innerHTML = `<span style="color:#16a34a;">Đã cập nhật thông tin nhận lương mới cho ${empName}.</span>`;
 }
       alert("Đã gửi đăng ký ca thành công!");
     });
@@ -473,6 +618,7 @@ if (regQrBase64) {
     if (sessionStorage.getItem("havinh_admin_ok") === "1") {
       document.getElementById("navIndex").style.display = "inline-block";
       document.getElementById("navAdmin").style.display = "inline-block";
+      document.getElementById("navQr").style.display = "inline-block";    
     }
     function setupTimeCombo(inputId) {
   const el = document.getElementById(inputId);

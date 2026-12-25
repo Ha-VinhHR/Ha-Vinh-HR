@@ -143,7 +143,8 @@ if (sessionStorage.getItem("havinh_admin_ok") !== "1") {
     const quotaListEl = document.getElementById("quotaList");
 
     let registrations = JSON.parse(localStorage.getItem(REG_KEY)) || [];
-    let quotas = JSON.parse(localStorage.getItem(QUOTA_KEY)) || {};
+   let rawQuotas = JSON.parse(localStorage.getItem(QUOTA_KEY));
+    let quotas = (rawQuotas && !Array.isArray(rawQuotas)) ? rawQuotas : {};
 
     function toMinutes(timeStr) {
       const [h, m] = timeStr.split(":").map(Number);
@@ -157,12 +158,15 @@ if (sessionStorage.getItem("havinh_admin_ok") !== "1") {
     }
 
     function renderQuotas() {
-      const entries = Object.entries(quotas).sort();
+       const entries = Object.entries(quotas)
+      .filter(([date, info]) => info && typeof info === "object")
+      .sort();
       if (entries.length === 0) {
         quotaListEl.innerHTML = `<tr><td colspan="6" class="center"><i>Chưa có ca làm việc nào được tạo.</i></td></tr>`;
         return;
       }
       quotaListEl.innerHTML = entries.map(([date, info]) => {
+        if (!info) return "";
         const postName = typeof info === "object" && info.post ? info.post : "Chưa đặt";
         const start = typeof info === "object" && info.start ? info.start : "08:00";
         const end = typeof info === "object" && info.end ? info.end : "21:00";
@@ -200,6 +204,8 @@ if (sessionStorage.getItem("havinh_admin_ok") !== "1") {
       }
 
       quotas[d] = { post: p, max: m, start: s, end: en };
+      localStorage.setItem(QUOTA_KEY, JSON.stringify(quotas));
+
       const btn = document.getElementById("btnSaveQuota");
       btn.disabled = true;
       btn.textContent = "Đang lưu...";
@@ -223,12 +229,20 @@ if (sessionStorage.getItem("havinh_admin_ok") !== "1") {
       document.getElementById("btnCancelEdit").style.display = "inline-block";
     };
 
-    window.deleteQuota = async function(date) {
-      if (!confirm(`Bạn có chắc muốn xóa ca ngày ${date}?`)) return;
+   window.deleteQuota = async function(date) {
+      if (!confirm(`Bạn có chắc muốn xóa ca ngày ${date} và toàn bộ lượt đăng ký của ngày này?`)) return;
       delete quotas[date];
+      localStorage.setItem(QUOTA_KEY, JSON.stringify(quotas));
       await dbSave(QUOTA_KEY, quotas);
+
+      // Tự động xóa luôn các lượt đăng ký của ngày vừa xóa
+      registrations = registrations.filter(r => r.date !== date);
+      localStorage.setItem(REG_KEY, JSON.stringify(registrations));
+      await dbSave(REG_KEY, registrations);
+
       if (editingDate === date) resetQuotaForm();
       renderQuotas();
+      renderAdmin();
     };
 
     function resetQuotaForm() {
@@ -331,7 +345,7 @@ if (sessionStorage.getItem("havinh_admin_ok") !== "1") {
   // 2. Âm thầm đồng bộ dữ liệu mới nhất từ Google Sheets ở nền
   const data = await dbLoadAll();
   if (data) {
-    if (data.havinh_quotas) {
+   if (data.havinh_quotas && !Array.isArray(data.havinh_quotas) && Object.values(data.havinh_quotas).some(v => v && typeof v === "object")) {
       quotas = data.havinh_quotas;
       localStorage.setItem(QUOTA_KEY, JSON.stringify(quotas));
     }
@@ -398,8 +412,7 @@ function setupTimeCombo(inputId) {
     });
 }
 
-setupTimeCombo("quotaStart");
-setupTimeCombo("quotaEnd");
+
     initPage();
   </script>
 </body>

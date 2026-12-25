@@ -51,6 +51,32 @@ function saveShifts() {
   });
 }
 
+function savePayrollSummary(grandTotal) {
+  const empName = empNameEl.value.trim();
+  if (!empName) return;
+
+  const KEY = "havinh_payroll_summary";
+  let list = JSON.parse(localStorage.getItem(KEY)) || [];
+  const idx = list.findIndex(
+    x => x.empName.trim().toLowerCase() === empName.toLowerCase()
+  );
+
+  const item = {
+    empName,
+    totalSalary: grandTotal > 0 ? formatMoney(grandTotal) : "0",
+    updatedAt: new Date().toLocaleDateString("vi-VN")
+  };
+
+  if (idx >= 0) list[idx] = item;
+  else list.unshift(item);
+
+  localStorage.setItem(KEY, JSON.stringify(list));
+
+  // Đồng bộ ngầm lên Google Sheets
+  if (typeof dbSave === "function") {
+    dbSave(KEY, list).catch(err => console.error("Lỗi lưu tóm tắt lương:", err));
+  }
+}
 function toMinutes(timeStr) {
   const [h, m] = timeStr.split(":").map(Number);
   return h * 60 + m;
@@ -169,6 +195,7 @@ function render() {
   });
 
   grandTotalEl.textContent = formatMoney(grandTotal);
+  savePayrollSummary(grandTotal);
 }
 
 document.getElementById("shiftForm").addEventListener("submit", async (e) => {

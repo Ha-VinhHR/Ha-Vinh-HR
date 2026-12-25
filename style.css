@@ -138,6 +138,9 @@ thead th {
 }
 
 @media print {
+  tr.hide-on-print {
+    display: none !important;
+  }
   body { background: #fff; padding: 0; }
   .no-print { display: none !important; }
   .sheet-wrapper { box-shadow: none; padding: 0; }
@@ -192,6 +195,7 @@ thead th {
   .grid-3-even {
     grid-template-columns: 1fr;
   }
+  
 }
 
 /* Làm ô nhập và nút chọn mượt hơn */
@@ -328,23 +332,7 @@ input:focus, select:focus {
     white-space: nowrap;
   }
 }
-/* Tự động cho phép vuốt ngang trực tiếp trên bảng */
-  table {
-    display: block !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    overflow-x: auto !important;
-    -webkit-overflow-scrolling: touch !important;
-    white-space: nowrap !important;
-    font-size: 13px !important;
-  }
-
-  th,
-  td {
-    padding: 8px 10px !important;
-    white-space: nowrap !important;
-  } 
-  /* Khóa chặt thẻ card không cho bất cứ thứ gì bên trong tràn ra ngoài */
+@media (max-width: 768px) {
   .card {
     width: 100% !important;
     max-width: 100% !important;
@@ -353,7 +341,6 @@ input:focus, select:focus {
     padding: 12px !important;
   }
 
-  /* Bảng bên trong .card tự cuộn ngang gọn trong khung trắng */
   .card table,
   table {
     display: block !important;
@@ -364,4 +351,39 @@ input:focus, select:focus {
     -webkit-overflow-scrolling: touch !important;
     white-space: nowrap !important;
     box-sizing: border-box !important;
+    font-size: 13px !important;
   }
+
+  th,
+  td {
+    padding: 8px 10px !important;
+    white-space: nowrap !important;
+  }
+  /* 1. Thanh menu trên điện thoại: căn giữa gọn gàng, không bị lệch */
+  .navbar .brand {
+    width: 100% !important;
+    text-align: center !important;
+    margin-right: 0 !important;
+    margin-bottom: 4px !important;
+  }
+
+  /* 2. Giữ 2 nút POST và In danh sách / PDF nằm gọn cùng 1 hàng hoặc đều nhau */
+  .print-area > div:first-child > div {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    width: 100% !important;
+    gap: 8px !important;
+  }
+  #postTabs {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+  .print-area #postTabs button,
+  .print-area button.no-print {
+    width: auto !important;
+    flex: 1 1 auto !important;
+  }
+}
