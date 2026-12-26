@@ -138,12 +138,38 @@ thead th {
 }
 
 @media print {
+  @page {
+    size: A4 landscape; /* Tự động chuyển khổ giấy ngang để đủ cột */
+    margin: 10mm;
+  }
   tr.hide-on-print {
     display: none !important;
   }
-  body { background: #fff; padding: 0; }
-  .no-print { display: none !important; }
-  .sheet-wrapper { box-shadow: none; padding: 0; }
+  body {
+    background: #fff;
+    padding: 0;
+  }
+  .container {
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+  .no-print,
+  .navbar {
+    display: none !important;
+  }
+  .sheet-wrapper {
+    box-shadow: none;
+    padding: 0;
+    overflow: visible !important; /* Bỏ thanh cuộn ngang khi in */
+  }
+  table {
+    width: 100% !important;
+    min-width: 0 !important;
+    font-size: 11px !important;
+  }
+  th, td {
+    padding: 4px 5px !important;
+  }
 }
 /* Thanh điều hướng (Navbar) */
 .navbar {

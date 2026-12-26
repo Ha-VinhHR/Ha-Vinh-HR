@@ -31,6 +31,9 @@ const payrollBody = document.getElementById("payrollBody");
 const grandTotalEl = document.getElementById("grandTotal");
 
 function getCurrentKey() {
+  const name = empNameEl.value.trim();
+  const post = postNameEl.value.trim();
+  if (name) return `${name}_${post || "default"}`;
   return empIdEl.value.trim() || "default";
 }
 
@@ -195,7 +198,7 @@ function render() {
     payrollBody.appendChild(tr4);
   });
 // --- HIỂN THỊ & CỘNG CHI PHÍ GIAO HÀNG ---
-  const curStt = empIdEl.value.trim();
+ const curStt = getCurrentKey();
   const shipItems = shippingByStt[curStt] || [];
   shipItems.forEach((item) => {
     grandTotal += Number(item.total) || 0;
@@ -271,14 +274,30 @@ window.clearAll = async function() {
 const REG_KEY_INDEX = "havinh_registrations";
 const workDateEl = document.getElementById("workDate");
 
-function loadByApprovedSTT() {
+function loadByApprovedSTT(isNameChange = false) {
   const sttVal = empIdEl.value.trim();
   const regs = JSON.parse(localStorage.getItem(REG_KEY_INDEX)) || [];
 
-  // Chỉ lấy những ca ĐÃ ĐƯỢC DUYỆT và khớp số thứ tự (approvedOrder)
+  // Lấy những ca ĐÃ DUYỆT khớp STT (nếu có nhập STT), nếu không thì lấy tất cả đã duyệt
   const matched = regs.filter(
-    r => r.status === "approved" && String(r.approvedOrder) === sttVal
+    r => r.status === "approved" && (!sttVal || String(r.approvedOrder) === sttVal)
   );
+
+  // Đổ danh sách tên duy nhất trực tiếp vào thẻ <select id="empName">
+  const uniqueNames = [...new Set(matched.map(r => r.empName).filter(Boolean))];
+  const prevName = empNameEl.value.trim();
+
+  if (empNameEl.tagName === "SELECT") {
+    empNameEl.innerHTML = uniqueNames.length
+      ? uniqueNames.map(n => `<option value="${n}">${n}</option>`).join("")
+      : `<option value="">-- Không tìm thấy nhân sự --</option>`;
+
+    if (isNameChange && uniqueNames.includes(prevName)) {
+      empNameEl.value = prevName;
+    } else if (uniqueNames.length > 0) {
+      empNameEl.value = uniqueNames[0];
+    }
+  }
 
   if (!sttVal || matched.length === 0) {
     if (workDateEl && workDateEl.tagName === "SELECT") {
@@ -287,22 +306,25 @@ function loadByApprovedSTT() {
     return;
   }
 
-  // 1. Tự điền Tên nhân sự & Đợt POST
-  const person = matched[0];
-  empNameEl.value = person.empName || "";
-  postNameEl.value = person.post || "";
+  // Lấy đúng nhân sự đang chọn để nạp tất cả các ngày làm đã duyệt trong cùng Đợt POST
+  const selectedName = empNameEl.value.trim();
+  const personRegs = matched.filter(r => r.empName === selectedName);
+  if (personRegs.length > 0) {
+    postNameEl.value = personRegs[0].post || "";
+  }
 
-  // 2. Lấy tất cả ngày làm đã duyệt của người này trong cùng Đợt POST
-  const samePostDates = regs
-    .filter(
-      r =>
-        r.status === "approved" &&
-        r.empName === person.empName &&
-        r.post === person.post
+  const uniqueDates = [
+    ...new Set(
+      regs
+        .filter(
+          r =>
+            r.status === "approved" &&
+            r.empName === selectedName &&
+            r.post === postNameEl.value.trim()
+        )
+        .map(r => r.date)
     )
-    .map(r => r.date);
-
-  const uniqueDates = [...new Set(samePostDates)].sort();
+  ].sort();
 
   if (workDateEl && workDateEl.tagName === "SELECT") {
     workDateEl.innerHTML = uniqueDates
@@ -312,11 +334,11 @@ function loadByApprovedSTT() {
     workDateEl.value = uniqueDates[0];
   }
 
-  render(); // Cập nhật lại Tên & Đợt POST trên bảng sao kê ngay
+  render();
 }
-
-empIdEl.addEventListener("input", loadByApprovedSTT);
-empIdEl.addEventListener("change", loadByApprovedSTT);
+empIdEl.addEventListener("input", () => loadByApprovedSTT(false));
+empIdEl.addEventListener("change", () => loadByApprovedSTT(false));
+empNameEl.addEventListener("change", () => loadByApprovedSTT(true));
 
 // Tự động đồng bộ dữ liệu mới nhất từ Google Sheets khi mở trang
 async function initPage() {
@@ -440,9 +462,10 @@ document.addEventListener("click", (e) => {
 
 if (addShipBtn) {
   addShipBtn.addEventListener("click", () => {
-    const stt = (empIdEl?.value || "").trim();
-    if (!stt) return alert("Vui lòng nhập STT / Mã NV trước!");
-
+   const stt = getCurrentKey();
+    if (!empIdEl?.value.trim() && !empNameEl?.value.trim()) {
+      return alert("Vui lòng nhập STT hoặc chọn Tên nhân sự trước!");
+    }
     const note = (shipNoteEl?.value || "").trim() || "Chi phí giao hàng";
     const qty = Number(shipQtyEl?.value) || 1;
     const price = Number(shipPriceEl?.value) || 0;

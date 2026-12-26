@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Chuyển Khoản Lương Nhanh — Hà Vinh HR</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+    body { margin: 0; padding: 20px; background: #f4f6f9; color: #1f2937; }
+    .container { max-width: 1000px; margin: 0 auto; }
+    .navbar {
+      background: #1e293b; color: #fff; padding: 12px 18px; border-radius: 10px;
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;
+    }
+    .brand { color: #facc15; font-weight: bold; font-size: 16px; }
+    .badge-demo {
+      background: #2563eb; color: #fff; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: bold;
+    }
+    .card {
+      background: #fff; padding: 18px; border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .header-row {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+    }
+    .header-row h2 { margin: 0; font-size: 18px; }
+    .search-box {
+      padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px;
+      width: 240px; font-size: 14px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border: 1px solid #e2e8f0; padding: 12px 10px; text-align: left; }
+    th { background: #f1f5f9; color: #334155; text-align: center; }
+    .center { text-align: center; }
+    .money { color: #dc2626; font-weight: bold; text-align: center; font-size: 15px; }
+    .btn {
+      border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer;
+      font-weight: bold; font-size: 13px; color: #fff; transition: 0.15s;
+    }
+    .btn-pay { background: #16a34a; }
+    .btn-pay:hover { background: #15803d; }
+    .btn-qr { background: #2563eb; margin-left: 6px; }
+    .btn-qr:hover { background: #1d4ed8; }
+    .note {
+      margin-top: 14px; background: #eff6ff; border: 1px solid #bfdbfe;
+      padding: 12px; border-radius: 8px; font-size: 13px; color: #1e3a8a; line-height: 1.5;
+    }
+
+    /* Hộp thoại xem trước QR động */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 12px; max-width: 380px; width: 100%;
+      padding: 20px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+    .modal h3 { margin: 0 0 6px; font-size: 17px; }
+    .modal img { width: 250px; max-width: 100%; border: 1px solid #e2e8f0; border-radius: 8px; margin: 12px 0; }
+    .modal-info { font-size: 13px; color: #334155; background: #f8fafc; padding: 8px; border-radius: 6px; margin-bottom: 12px; }
+    .btn-close { background: #64748b; width: 100%; padding: 10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="navbar">
+      <span class="brand">Hà Vinh HR — Demo Chuyển Khoản</span>
+      <span class="badge-demo">Dữ liệu mẫu</span>
+    </nav>
+
+    <div class="card">
+      <div class="header-row">
+        <h2>Danh sách chuyển lương nhanh (VietQR)</h2>
+        <input type="text" id="searchInput" class="search-box" placeholder="Tìm theo tên nhân sự..." />
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 55px;">STT</th>
+            <th>Họ và tên</th>
+            <th style="width: 140px;">Tổng lương</th>
+            <th>Ngân hàng / STK</th>
+            <th style="width: 240px;">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody id="demoTableBody"></tbody>
+      </table>
+
+      <div class="note">
+        <b>Cách hoạt động của bản demo này:</b><br />
+        • Bấm <b>Chuyển khoản</b> trên <b>điện thoại</b>: tự động gọi Deeplink VietQR mở app ngân hàng và điền sẵn STK, đúng số tiền lương, nội dung chuyển khoản.<br />
+        • Bấm <b>Chuyển khoản</b> (hoặc <b>Xem QR</b>) trên <b>máy tính</b>: hiện mã QR động VietQR đã điền sẵn đúng số tiền lương (<code>255,000đ</code> / <code>347,000đ</code>) để bạn quét 1 chạm.
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal hiện QR động -->
+  <div class="modal-backdrop" id="qrModal" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <h3 id="modalTitle">Mã QR Chuyển Khoản</h3>
+      <div class="modal-info" id="modalInfo"></div>
+      <img id="modalQrImg" src="" alt="VietQR" />
+      <button class="btn btn-close" onclick="closeModal()">Đóng</button>
+    </div>
+  </div>
+
+  <script>
+    // DỮ LIỆU MẪU (STK giả định để test giao diện & VietQR)
+    const sampleData = [
+      { stt: 1, empName: "Nguyễn Văn A", amount: 255000, bankInfo: "MB - 0123456789" },
+      { stt: 2, empName: "Trần Thanh Hồ", amount: 347000, bankInfo: "VCB - 1023456789" },
+      { stt: 3, empName: "Lê Minh Tuấn", amount: 180000, bankInfo: "ACB - 987654321" }
+    ];
+
+    const BANK_MAP = {
+      MB: "MB", MBBANK: "MB",
+      VCB: "VCB", VIETCOMBANK: "VCB",
+      TCB: "TCB", TECHCOMBANK: "TCB",
+      ACB: "ACB",
+      BIDV: "BIDV",
+      VTB: "ICB", VIETINBANK: "ICB",
+      TPB: "TPB", TPBANK: "TPB",
+      VPB: "VPB", VPBANK: "VPB",
+      AGRI: "VBA", AGRIBANK: "VBA",
+      SACOM: "STB", SACOMBANK: "STB",
+      OCB: "OCB", MSB: "MSB", SHB: "SHB", HDB: "HDB", VIB: "VIB", LPB: "LPB"
+    };
+
+    function parseBankInfo(text = "") {
+      const parts = text.toUpperCase().replace(/[^A-Z0-9]/g, " ").split(/\s+/).filter(Boolean);
+      const accMatch = text.match(/\d{6,20}/);
+      const accNo = accMatch ? accMatch[0] : "";
+      let bankCode = "";
+      for (const p of parts) {
+        if (BANK_MAP[p]) { bankCode = BANK_MAP[p]; break; }
+      }
+      return { bankCode, accNo };
+    }
+
+    function openTransfer(empName, amount, bankText, forceModal = false) {
+      const { bankCode, accNo } = parseBankInfo(bankText);
+      const cleanAmount = Math.round(Number(amount) || 0);
+      const memo = `Luong ${empName}`;
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+      if (isMobile && !forceModal) {
+        // Nhảy sang Deeplink VietQR trên điện thoại
+        window.location.href = `https://dl.vietqr.io/pay?app=&bank=${bankCode}&acc=${accNo}&amount=${cleanAmount}&memo=${encodeURIComponent(memo)}`;
+        return;
+      }
+
+      // Mở hộp thoại QR động VietQR điền sẵn tiền
+      const qrUrl = `https://img.vietqr.io/image/${bankCode}-${accNo}-compact2.png?amount=${cleanAmount}&addInfo=${encodeURIComponent(memo)}&accountName=${encodeURIComponent(empName)}`;
+      document.getElementById("modalTitle").textContent = `Chuyển lương: ${empName}`;
+      document.getElementById("modalInfo").innerHTML = `Ngân hàng: <b>${bankCode}</b> | STK: <b>${accNo}</b><br/>Số tiền: <b style="color:#dc2626">${cleanAmount.toLocaleString("vi-VN")}đ</b><br/>Nội dung: <b>${memo}</b>`;
+      document.getElementById("modalQrImg").src = qrUrl;
+      document.getElementById("qrModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("qrModal").classList.remove("open");
+    }
+
+    function renderTable(keyword = "") {
+      const kw = keyword.trim().toLowerCase();
+      const filtered = sampleData.filter(item => item.empName.toLowerCase().includes(kw));
+      document.getElementById("demoTableBody").innerHTML = filtered.map(item => `
+        <tr>
+          <td class="center"><b>${item.stt}</b></td>
+          <td><b>${item.empName}</b></td>
+          <td class="money">${item.amount.toLocaleString("vi-VN")}đ</td>
+          <td>${item.bankInfo}</td>
+          <td class="center">
+            <button class="btn btn-pay" onclick="openTransfer('${item.empName}', ${item.amount}, '${item.bankInfo}', false)">Chuyển khoản</button>
+            <button class="btn btn-qr" onclick="openTransfer('${item.empName}', ${item.amount}, '${item.bankInfo}', true)">Xem QR</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("searchInput").addEventListener("input", e => renderTable(e.target.value));
+    renderTable();
+  </script>
+</body>
+</html>

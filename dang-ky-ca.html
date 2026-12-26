@@ -92,7 +92,10 @@
     }
    
  
-    /* Khi in: ẩn cột trên web (Khung giờ, Ghi chú, Trạng thái) */
+
+   /* Khi in: ẩn cột trên web (Khung giờ, Ghi chú, Trạng thái) */
+    .table-clean th.screen-only,
+    .table-clean td.screen-only,
     .screen-only {
       display: none !important;
     }
@@ -108,6 +111,7 @@
   }
   
 </style>
+
 </head>
 <body>
   <div class="container">
@@ -170,6 +174,9 @@
         <h2 style="margin:0;">Danh sách đăng ký</h2>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
           <div id="postTabs" class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+        <select id="printDateFilter" class="no-print" style="height:34px; width:auto; padding:0 10px; border-radius:6px; border:1px solid #cbd5e1; font-size:13px; background:#fff;">
+            <option value="ALL">In: Tất cả ngày</option>
+          </select>
           <button type="button" class="no-print" onclick="printApprovedList()" style="padding:7px 14px; border-radius:6px; border:none; cursor:pointer; background:#16a34a; color:#fff; font-weight:600; font-size:13px;">
             In danh sách / PDF
           </button>
@@ -181,22 +188,24 @@
 <script src="api.js"></script>
   <script>
 
-    function printApprovedList() {
+  function printApprovedList() {
   const rows = document.querySelectorAll(".print-area tbody tr");
+  const filterDate = document.getElementById("printDateFilter")?.value || "ALL";
   let count = 0;
 
   rows.forEach(tr => {
     const cells = tr.querySelectorAll("td");
     if (cells.length === 0) return;
 
-    const sttText = cells[0].innerText.trim(); // Cột 1: STT
+    const sttText = cells[0].innerText.trim();  // Cột 1: STT
+    const dateText = cells[2].innerText.trim(); // Cột 3: Ngày làm
     const rowText = tr.innerText.toLowerCase();
 
-    // Điều kiện: có STT hợp lệ (số) và trạng thái là "Đã duyệt"
     const hasStt = sttText !== "" && sttText !== "-" && /\d/.test(sttText);
     const isApproved = rowText.includes("đã duyệt");
+    const matchDate = filterDate === "ALL" || dateText === filterDate;
 
-    if (hasStt && isApproved) {
+    if (hasStt && isApproved && matchDate) {
       tr.classList.remove("hide-on-print");
       count++;
     } else {
@@ -205,7 +214,11 @@
   });
 
   if (count === 0) {
-    alert("Không có nhân sự nào đã duyệt và có STT để in!");
+    alert(
+      filterDate === "ALL"
+        ? "Không có nhân sự nào đã duyệt và có STT để in!"
+        : `Không có nhân sự nào đã duyệt trong ngày ${filterDate} để in!`
+    );
     rows.forEach(tr => tr.classList.remove("hide-on-print"));
     return;
   }
@@ -464,6 +477,16 @@ nameInput.addEventListener("blur", function () {
 
       // 3. Chỉ hiển thị đúng kỳ POST đang chọn
       const keysToShow = [selectedPostTab];
+      // Tự cập nhật danh sách ngày có trong kỳ POST đang chọn vào ô chọn ngày in
+      const printDateFilterEl = document.getElementById("printDateFilter");
+      if (printDateFilterEl) {
+        const oldVal = printDateFilterEl.value;
+        const datesInPost = [...new Set(groups[selectedPostTab].map(r => r.date).filter(Boolean))].sort();
+        printDateFilterEl.innerHTML =
+          `<option value="ALL">In: Tất cả ngày</option>` +
+          datesInPost.map(d => `<option value="${d}">Ngày: ${d}</option>`).join("");
+        printDateFilterEl.value = datesInPost.includes(oldVal) ? oldVal : "ALL";
+      }
 
       regListContainer.innerHTML = keysToShow.map(postKey => {
         const sorted = [...groups[postKey]].sort((a, b) => {
