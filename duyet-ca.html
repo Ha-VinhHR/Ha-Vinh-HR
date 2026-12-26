@@ -203,17 +203,13 @@ if (sessionStorage.getItem("havinh_admin_ok") !== "1") {
         delete quotas[editingDate];
       }
 
-      quotas[d] = { post: p, max: m, start: s, end: en };
+     quotas[d] = { post: p, max: m, start: s, end: en };
       localStorage.setItem(QUOTA_KEY, JSON.stringify(quotas));
 
-      const btn = document.getElementById("btnSaveQuota");
-      btn.disabled = true;
-      btn.textContent = "Đang lưu...";
-      await dbSave(QUOTA_KEY, quotas);
-      btn.disabled = false;
-
       resetQuotaForm();
-      renderQuotas();
+      renderQuotas(); // Hiện ngay lập tức
+
+      dbSave(QUOTA_KEY, quotas); // Gửi ngầm lên Sheets
     });
 
     window.editQuota = function(date) {
@@ -229,22 +225,22 @@ if (sessionStorage.getItem("havinh_admin_ok") !== "1") {
       document.getElementById("btnCancelEdit").style.display = "inline-block";
     };
 
-   window.deleteQuota = async function(date) {
+  window.deleteQuota = function(date) {
       if (!confirm(`Bạn có chắc muốn xóa ca ngày ${date} và toàn bộ lượt đăng ký của ngày này?`)) return;
       delete quotas[date];
       localStorage.setItem(QUOTA_KEY, JSON.stringify(quotas));
-      await dbSave(QUOTA_KEY, quotas);
 
       // Tự động xóa luôn các lượt đăng ký của ngày vừa xóa
       registrations = registrations.filter(r => r.date !== date);
       localStorage.setItem(REG_KEY, JSON.stringify(registrations));
-      await dbSave(REG_KEY, registrations);
 
       if (editingDate === date) resetQuotaForm();
       renderQuotas();
-      renderAdmin();
-    };
+      renderAdmin(); // Xóa xong thấy mất ngay
 
+      dbSave(QUOTA_KEY, quotas);
+      dbSave(REG_KEY, registrations);
+    };
     function resetQuotaForm() {
       editingDate = null;
       document.getElementById("quotaPost").value = "";
@@ -292,14 +288,14 @@ if (sessionStorage.getItem("havinh_admin_ok") !== "1") {
           `).join("");
     }
 
-    window.approve = async function(regId) {
+    window.approve = function(regId) {
       const r = registrations.find(x => x.id === regId);
       if (!r) return;
 
       const approvedSameDay = registrations.filter(x => x.date === r.date && x.status === "approved");
       r.status = "approved";
       r.approvedOrder = approvedSameDay.length + 1;
-      await dbSave(REG_KEY, registrations);
+      localStorage.setItem(REG_KEY, JSON.stringify(registrations));
 
       const shifts = JSON.parse(localStorage.getItem(SHIFT_KEY)) || [];
       const startMin = toMinutes(r.start);
@@ -319,22 +315,25 @@ if (sessionStorage.getItem("havinh_admin_ok") !== "1") {
 
       renderAdmin();
       renderQuotas();
+      dbSave(REG_KEY, registrations); // Gửi ngầm
       alert(`Đã duyệt! ${r.empName} được xếp số ${r.approvedOrder} cho ngày ${r.date}.`);
     };
 
-    window.reject = async function(regId) {
+    window.reject = function(regId) {
       const r = registrations.find(x => x.id === regId);
       if (r) r.status = "rejected";
-      await dbSave(REG_KEY, registrations);
+      localStorage.setItem(REG_KEY, JSON.stringify(registrations));
       renderAdmin();
+      dbSave(REG_KEY, registrations);
     };
 
-    window.removeReg = async function(regId) {
+  window.removeReg = function(regId) {
       if (!confirm("Bạn có chắc muốn xóa lượt đăng ký này?")) return;
       registrations = registrations.filter(x => x.id !== regId);
-      await dbSave(REG_KEY, registrations);
+      localStorage.setItem(REG_KEY, JSON.stringify(registrations));
       renderAdmin();
       renderQuotas();
+      dbSave(REG_KEY, registrations);
     };
 
   async function initPage() {

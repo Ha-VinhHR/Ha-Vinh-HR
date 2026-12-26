@@ -4,8 +4,13 @@
   <meta charset="UTF-8" />
   <script>
   if (sessionStorage.getItem("havinh_admin_ok") !== "1") {
-    alert("Trang này chỉ dành riêng cho Admin!");
-    window.location.replace("dang-ky-ca.html");
+    const pass = prompt("Nhập mật khẩu Admin để xem Mã QR lương:");
+    if (pass === "havinh2026") {
+      sessionStorage.setItem("havinh_admin_ok", "1");
+    } else {
+      alert("Sai mật khẩu! Hệ thống sẽ chuyển về trang Đăng ký ca.");
+      window.location.replace("dang-ky-ca.html");
+    }
   }
 </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -166,7 +171,7 @@
    
 
 
-    async function deleteQr(id) {
+   async function deleteQr(id) {
       if (!confirm("Bạn có chắc muốn xóa mã QR này?")) return;
       qrList = qrList.filter(item => item.id !== id);
       localStorage.setItem(QR_KEY, JSON.stringify(qrList));
@@ -176,6 +181,27 @@
       closeQrModal();
       renderQrList();
     }
+
+    async function deleteEmployee(empName) {
+      if (!confirm(`Bạn có chắc muốn xóa toàn bộ dữ liệu lương và QR của "${empName}" khỏi danh sách?`)) return;
+      const target = empName.trim().toLowerCase();
+
+  // Xóa khỏi danh sách tóm tắt lương
+  payrollList = payrollList.filter(p => p.empName.trim().toLowerCase() !== target);
+  localStorage.setItem(PAYROLL_KEY, JSON.stringify(payrollList));
+  if (typeof dbSave === "function") await dbSave(PAYROLL_KEY, payrollList);
+
+  // Xóa khỏi danh sách QR (nếu có)
+  qrList = qrList.filter(q => q.empName.trim().toLowerCase() !== target);
+  localStorage.setItem(QR_KEY, JSON.stringify(qrList));
+  if (typeof dbSave === "function") await dbSave(QR_KEY, qrList);
+
+  renderQrList();
+}
+     
+
+    
+    
 
     function openQrModal(id) {
       const item = qrList.find(x => x.id === id);
@@ -207,11 +233,17 @@
 
       const keyword = (searchQr?.value || "").trim().toLowerCase();
       const map = new Map();
+      const regs = JSON.parse(localStorage.getItem("havinh_registrations")) || [];
+      const getStt = (name) => {
+      const m = regs.find(r => r.status === "approved" && r.empName.trim().toLowerCase() === name.trim().toLowerCase());
+      return m && m.approvedOrder ? String(m.approvedOrder) : "";
+};
 
       // Đưa danh sách lương từ trang index.html vào trước
       payrollList.forEach(p => {
         const key = p.empName.trim().toLowerCase();
         map.set(key, {
+          stt: p.stt || getStt(p.empName),
           empName: p.empName,
           totalSalary: p.totalSalary || "-",
           bankInfo: "",
@@ -232,6 +264,7 @@
           existing.updatedAt = q.updatedAt || existing.updatedAt;
         } else {
           map.set(key, {
+            stt: getStt(q.empName),
             empName: q.empName,
             totalSalary: "Chưa tính",
             bankInfo: q.bankInfo || "",
@@ -254,7 +287,7 @@
 
       tbody.innerHTML = merged.map((item, index) => `
         <tr>
-          <td class="center">${index + 1}</td>
+          <td class="center"><b>${item.stt || "-"}</b></td>
           <td><strong>${item.empName}</strong></td>
           <td class="center" style="color:#dc2626; font-weight:700; font-size:15px;">${item.totalSalary}</td>
           <td>${item.bankInfo || '<span style="color:#94a3b8;">-</span>'}</td>
@@ -265,11 +298,14 @@
             }
           </td>
           <td class="center">
-            ${item.id && isAdmin
-              ? `<button type="button" class="btn-danger" onclick="deleteQr(${item.id})" style="padding:6px 10px;">Xóa QR</button>`
-              : `-`
-            }
-          </td>
+  ${isAdmin
+    ? `<div style="display:flex; flex-direction:column; gap:6px; align-items:center;">
+         ${item.id ? `<button type="button" class="btn-secondary" onclick="deleteQr(${item.id})" style="padding:5px 8px; font-size:12px;">Xóa QR</button>` : ``}
+         <button type="button" class="btn-danger" onclick="deleteEmployee('${item.empName.replace(/'/g, "\\'")}')" style="padding:5px 8px; font-size:12px;">Xóa NV</button>
+       </div>`
+    : `-`
+  }
+</td>
         </tr>
       `).join("");
     }

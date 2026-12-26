@@ -8,7 +8,11 @@ async function dbLoadAll() {
     if (!res.ok) throw new Error("Lỗi kết nối server");
     const data = await res.json();
     // Lưu tạm vào localStorage để dùng làm bộ nhớ đệm nhanh
-    if (data.havinh_quotas) {
+   if (
+      data.havinh_quotas &&
+      !Array.isArray(data.havinh_quotas) &&
+      typeof data.havinh_quotas === "object"
+    ) {
       localStorage.setItem("havinh_quotas", JSON.stringify(data.havinh_quotas));
     }
     if (data.havinh_registrations) {

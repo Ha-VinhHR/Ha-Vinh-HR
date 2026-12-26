@@ -62,6 +62,7 @@ function savePayrollSummary(grandTotal) {
   );
 
   const item = {
+    stt: empIdEl.value.trim(),
     empName,
     totalSalary: grandTotal > 0 ? formatMoney(grandTotal) : "0",
     updatedAt: new Date().toLocaleDateString("vi-VN")
@@ -193,7 +194,29 @@ function render() {
     `;
     payrollBody.appendChild(tr4);
   });
-
+// --- HIỂN THỊ & CỘNG CHI PHÍ GIAO HÀNG ---
+  const curStt = empIdEl.value.trim();
+  const shipItems = shippingByStt[curStt] || [];
+  shipItems.forEach((item) => {
+    grandTotal += Number(item.total) || 0;
+    const trShip = document.createElement("tr");
+    trShip.className = "sub-row";
+    trShip.innerHTML = `
+      <td></td>
+      <td></td>
+      <td></td>
+     <td>${item.note}</td>
+      <td></td>
+      <td></td>
+      <td class="num">${item.qty}</td>
+      <td class="num">${formatMoney(item.price)}</td>
+      <td class="num">${formatMoney(item.total)}</td>
+      <td class="no-print center">
+        <button class="btn-del" onclick="deleteShipping('${curStt}', ${item.id})">Xóa</button>
+      </td>
+    `;
+    payrollBody.appendChild(trShip);
+  });
   grandTotalEl.textContent = formatMoney(grandTotal);
   savePayrollSummary(grandTotal);
 }
@@ -304,5 +327,155 @@ async function initPage() {
   loadByApprovedSTT();
   render();
 }
+// ===== MODULE CHI PHÍ GIAO HÀNG (ĐẦY ĐỦ DẤU × & TỰ LƯU) =====
+const SHIP_KEY = "havinh_shipping_by_stt";
+const PRESET_KEY = "havinh_delivery_presets";
 
+const defaultPresets = {
+  "Chi phí giao hàng CHÀNH HƯƠNG TY HUẾ": 10000,
+  "Chi phí chở hàng ra nhà xe BÀ SƯƠNG - THẢO MINH TÂM": 10000,
+  "Giao hàng Winmart+": 35000,
+  "Nhà Xe Phong Mã": 10000
+};
+
+let shippingByStt = JSON.parse(localStorage.getItem(SHIP_KEY)) || {};
+let shipPresets = JSON.parse(localStorage.getItem(PRESET_KEY)) || defaultPresets;
+
+const shipNoteEl = document.getElementById("shipNote");
+const shipQtyEl = document.getElementById("shipQty");
+const shipPriceEl = document.getElementById("shipPrice");
+const shipTotalEl = document.getElementById("shipTotal");
+const addShipBtn = document.getElementById("addShipBtn");
+const shipComboWrap = document.getElementById("shipComboWrap");
+const shipDropdownEl = document.getElementById("shipDropdown");
+const clearShipNoteBtn = document.getElementById("clearShipNote");
+
+function autoCalcShip() {
+  if (!shipQtyEl || !shipPriceEl || !shipTotalEl) return;
+  shipTotalEl.value = (Number(shipQtyEl.value) || 0) * (Number(shipPriceEl.value) || 0);
+}
+
+function toggleClearBtn() {
+  if (!clearShipNoteBtn || !shipNoteEl) return;
+  clearShipNoteBtn.style.display = shipNoteEl.value.trim() ? "block" : "none";
+}
+
+function renderCarrierOptions(filterText = "") {
+  if (!shipDropdownEl) return;
+  const kw = filterText.trim().toLowerCase();
+  const entries = Object.entries(shipPresets).filter(([name]) =>
+    name.toLowerCase().includes(kw)
+  );
+  if (entries.length === 0) {
+    shipDropdownEl.innerHTML = `<div style="padding:10px; font-size:12.5px; color:#94a3b8; text-align:center;">Chưa có gợi ý — bấm "+ Thêm giao hàng" để lưu mới</div>`;
+    return;
+  }
+  shipDropdownEl.innerHTML = entries.map(([name, price]) => {
+    const safe = name.replace(/"/g, "&quot;");
+    return `
+      <div class="ship-dd-item" data-name="${safe}">
+        <span class="ship-dd-name">${name}</span>
+        <span style="font-size:12px; color:#64748b;">${Number(price).toLocaleString("vi-VN")}đ</span>
+        <button type="button" class="ship-dd-del" data-del="${safe}" title="Xóa nhà xe này">×</button>
+      </div>
+    `;
+  }).join("");
+}
+
+if (shipQtyEl) shipQtyEl.addEventListener("input", autoCalcShip);
+if (shipPriceEl) shipPriceEl.addEventListener("input", autoCalcShip);
+
+if (clearShipNoteBtn) {
+  clearShipNoteBtn.addEventListener("click", () => {
+    shipNoteEl.value = "";
+    toggleClearBtn();
+    renderCarrierOptions("");
+    shipDropdownEl.classList.add("open");
+    shipNoteEl.focus();
+  });
+}
+
+if (shipNoteEl) {
+  shipNoteEl.addEventListener("focus", () => {
+    toggleClearBtn();
+    renderCarrierOptions(shipNoteEl.value);
+    shipDropdownEl.classList.add("open");
+  });
+  shipNoteEl.addEventListener("input", () => {
+    toggleClearBtn();
+    renderCarrierOptions(shipNoteEl.value);
+    shipDropdownEl.classList.add("open");
+  });
+}
+
+if (shipDropdownEl) {
+  shipDropdownEl.addEventListener("click", (e) => {
+    const delBtn = e.target.closest(".ship-dd-del");
+    if (delBtn) {
+      e.stopPropagation();
+      delete shipPresets[delBtn.getAttribute("data-del")];
+      localStorage.setItem(PRESET_KEY, JSON.stringify(shipPresets));
+      renderCarrierOptions(shipNoteEl.value);
+      return;
+    }
+    const row = e.target.closest(".ship-dd-item");
+    if (row) {
+      const name = row.getAttribute("data-name");
+      shipNoteEl.value = name;
+      toggleClearBtn();
+      if (shipPresets[name] !== undefined && shipPriceEl) {
+        shipPriceEl.value = shipPresets[name];
+        autoCalcShip();
+      }
+      shipDropdownEl.classList.remove("open");
+    }
+  });
+}
+
+document.addEventListener("click", (e) => {
+  if (shipComboWrap && !shipComboWrap.contains(e.target)) {
+    shipDropdownEl.classList.remove("open");
+  }
+});
+
+if (addShipBtn) {
+  addShipBtn.addEventListener("click", () => {
+    const stt = (empIdEl?.value || "").trim();
+    if (!stt) return alert("Vui lòng nhập STT / Mã NV trước!");
+
+    const note = (shipNoteEl?.value || "").trim() || "Chi phí giao hàng";
+    const qty = Number(shipQtyEl?.value) || 1;
+    const price = Number(shipPriceEl?.value) || 0;
+    const total = Number(shipTotalEl?.value) || (qty * price);
+
+    if (note && note !== "Chi phí giao hàng") {
+      shipPresets[note] = price;
+      localStorage.setItem(PRESET_KEY, JSON.stringify(shipPresets));
+      renderCarrierOptions("");
+    }
+
+    if (!shippingByStt[stt]) shippingByStt[stt] = [];
+    shippingByStt[stt].push({ id: Date.now(), note, qty, price, total });
+    localStorage.setItem(SHIP_KEY, JSON.stringify(shippingByStt));
+
+    shipNoteEl.value = "";
+    shipQtyEl.value = 1;
+    toggleClearBtn();
+    autoCalcShip();
+    if (shipDropdownEl) shipDropdownEl.classList.remove("open");
+
+    render();
+  });
+}
+
+window.deleteShipping = function(stt, id) {
+  if (!shippingByStt[stt]) return;
+  shippingByStt[stt] = shippingByStt[stt].filter(x => x.id !== id);
+  localStorage.setItem(SHIP_KEY, JSON.stringify(shippingByStt));
+  render();
+};
+
+renderCarrierOptions();
+autoCalcShip();
 initPage();
+

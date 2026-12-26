@@ -27,7 +27,7 @@
       <h2>1. Thông tin chung</h2>
       <div class="grid-3">
         <label>STT / Mã NV
-          <input type="text" id="empId" " />
+          <input type="text" id="empId"  />
         </label>
         <label>Tên nhân sự           <input type="text" id="empName"  />
         </label>
@@ -59,6 +59,32 @@
         <button type="button" onclick="resetDemo()" class="btn-secondary">Tải lại dữ liệu mẫu</button>
         <button type="button" onclick="clearAll()" class="btn-danger">Xóa tất cả</button>
       </div>
+    </section>
+    <!-- 3. Thêm chi phí giao hàng -->
+    <section class="card no-print">
+      <h2>3. Thêm chi phí giao hàng</h2>
+      <div style="display: grid; grid-template-columns: 2fr 0.7fr 1fr 1fr auto; gap: 10px; align-items: end;">
+              <label>Nội dung / Tuyến giao hàng
+      <div class="combo-wrap" id="shipComboWrap">
+        <input type="text" id="shipNote" placeholder="Chọn hoặc gõ tên nhà xe..." autocomplete="off" />
+        <button type="button" id="clearShipNote" class="clear-input-btn" title="Xóa chữ đang nhập">×</button>
+        <div id="shipDropdown" class="ship-dropdown"></div>
+      </div>
+    </label>
+        <label>Số chuyến
+          <input type="number" id="shipQty" value="1" min="1" step="1" />
+        </label>
+        <label>Đơn giá (đ)
+          <input type="number" id="shipPrice" value="10000" min="0" step="1000" />
+        </label>
+        <label>Thành tiền (đ)
+          <input type="number" id="shipTotal" value="10000" min="0" step="1000" />
+        </label>
+        <button type="button" id="addShipBtn" class="btn-primary" style="height: 38px; white-space: nowrap;">+ Thêm giao hàng</button>
+      </div>
+      <p style="margin: 8px 0 0; font-size: 12px; color: #64748b;">
+        * Nhà xe mới sẽ tự động được lưu. Thành tiền tự tính nhưng vẫn sửa tay được nếu có phụ phí.
+      </p>
     </section>
 
     <!-- Bảng sao kê -->
