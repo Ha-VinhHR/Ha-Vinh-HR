@@ -121,7 +121,6 @@
                 <th>Họ và tên</th>
                 <th>Tổng lương (Sao kê)</th>
                 <th>Ngân hàng / Ghi chú</th>
-                <th style="width: 150px;">Mã QR</th>
                 <th style="width: 90px;">Thao tác</th>
               </tr>
             </thead>
@@ -351,7 +350,7 @@ function openBankTransfer(empName, bankInfo, salaryText) {
         );
 
         if (merged.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="6" class="center" style="color:#64748b; padding:16px;">Chưa có dữ liệu nhân sự hoặc mã QR nào.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="5" class="center" style="color:#64748b; padding:16px;">Chưa có dữ liệu nhân sự hoặc mã QR nào.</td></tr>`;
           return;
         }
 
@@ -361,17 +360,11 @@ function openBankTransfer(empName, bankInfo, salaryText) {
             <td><strong>${item.empName}</strong></td>
             <td class="center" style="color:#dc2626; font-weight:700; font-size:15px;">${item.totalSalary}</td>
             <td>${item.bankInfo || '<span style="color:#94a3b8;">-</span>'}</td>
-            <td class="center">
-              ${item.image
-                ? `<img src="${item.image}" alt="QR ${item.empName}" onclick="openQrModal(${item.id})" style="width:100px; height:100px; object-fit:contain; border-radius:6px; border:1px solid #cbd5e1; cursor:pointer;" title="Bấm để phóng to" />`
-                : `<span style="color:#94a3b8; font-size:13px;">Chưa có QR</span>`
-              }
-            </td>
+           
           <td class="center">
               ${isAdmin
                 ? `<div style="display:flex; flex-direction:column; gap:6px; align-items:center;">
                     ${item.bankInfo ? `<button type="button" onclick="openBankTransfer('${item.empName.replace(/'/g, "\\'")}', '${item.bankInfo.replace(/'/g, "\\'")}', '${String(item.totalSalary || "0").replace(/'/g, "\\'")}')" style="padding:6px 10px; font-size:12px; font-weight:600; background:#16a34a; color:#fff; border:none; border-radius:6px; cursor:pointer; width:100%;">Chuyển khoản</button>` : ``}
-                    ${item.id ? `<button type="button" class="btn-secondary" onclick="deleteQr(${item.id})" style="padding:5px 8px; font-size:12px; width:100%;">Xóa QR</button>` : ``}
                     <button type="button" class="btn-danger" onclick="deleteEmployee('${item.empName.replace(/'/g, "\\'")}')" style="padding:5px 8px; font-size:12px; width:100%;">Xóa NV</button>
                   </div>`
                 : `-`
