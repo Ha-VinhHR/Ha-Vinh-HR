@@ -2,6 +2,9 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" /> 
   <script>
   if (sessionStorage.getItem("havinh_admin_ok") !== "1") {
     const pass = prompt("Nhập mật khẩu Admin để xem Mã QR lương:");
@@ -15,7 +18,7 @@
 </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mã QR Nhận Lương - Hà Vinh</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=2" />
   <style>
    
     .qr-name-btn:hover {
@@ -141,7 +144,7 @@
     </div>
   </div>
 
-  <script src="api.js"></script>
+  <script src="api.js?v=2"></script>
   <script>
 
 
@@ -327,6 +330,9 @@
           if (data[PAYROLL_KEY]) {
             payrollList = data[PAYROLL_KEY];
             localStorage.setItem(PAYROLL_KEY, JSON.stringify(payrollList));
+          }
+          if (data.havinh_registrations) {
+            localStorage.setItem("havinh_registrations", JSON.stringify(data.havinh_registrations));
           }
           renderQrList();
         }
