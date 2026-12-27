@@ -172,16 +172,18 @@
 <section class="card print-area">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
         <h2 style="margin:0;">Danh sách đăng ký</h2>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
           <div id="postTabs" class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
-        <select id="printDateFilter" class="no-print" style="height:34px; width:auto; padding:0 10px; border-radius:6px; border:1px solid #cbd5e1; font-size:13px; background:#fff;">
-            <option value="ALL">In: Tất cả ngày</option>
-          </select>
-          <button type="button" class="no-print" onclick="printApprovedList()" style="padding:7px 14px; border-radius:6px; border:none; cursor:pointer; background:#16a34a; color:#fff; font-weight:600; font-size:13px;">
-            In danh sách / PDF
-          </button>
+          <div id="adminPrintBox" style="display: none; gap: 8px; flex-wrap: wrap; align-items: center;">
+            <select id="printDateFilter" class="no-print" style="height:34px; width:auto; padding:0 10px; border-radius:6px; border:1px solid #cbd5e1; font-size:13px; background:#fff;">
+              <option value="ALL">In: Tất cả ngày</option>
+            </select>
+            <button type="button" class="no-print" onclick="printApprovedList()" style="padding:7px 14px; border-radius:6px; border:none; cursor:pointer; background:#16a34a; color:#fff; font-weight:600; font-size:13px;">
+              In danh sách / PDF
+            </button>
+          </div>
         </div>
-      </div>
+        </div>
       <div id="regListContainer"></div>
     </section>
   </div>
@@ -265,6 +267,10 @@ if (timeInput) {
 }
   
     const isAdmin = sessionStorage.getItem("havinh_admin_ok") === "1";
+    const adminPrintBox = document.getElementById("adminPrintBox");
+if (adminPrintBox) {
+  adminPrintBox.style.display = isAdmin ? "flex" : "none";
+}
 
 const navIndex = document.getElementById("navIndex");
 const navAdmin = document.getElementById("navAdmin");
