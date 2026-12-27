@@ -234,18 +234,21 @@
       const keyword = (searchQr?.value || "").trim().toLowerCase();
       const map = new Map();
       const regs = JSON.parse(localStorage.getItem("havinh_registrations")) || [];
-      const getStt = (name) => {
-      const m = regs.find(r => r.status === "approved" && r.empName.trim().toLowerCase() === name.trim().toLowerCase());
-      return m && m.approvedOrder ? String(m.approvedOrder) : "";
-};
+
+      const getApprovedInfo = (name) => {
+        return regs.find(
+          r => r.status === "approved" && r.empName.trim().toLowerCase() === name.trim().toLowerCase()
+        );
+      };
 
       // Đưa danh sách lương từ trang index.html vào trước
       payrollList.forEach(p => {
         const key = p.empName.trim().toLowerCase();
+        const approved = getApprovedInfo(p.empName);
         map.set(key, {
-          stt: p.stt || getStt(p.empName),
+          stt: approved ? (p.stt || (approved.approvedOrder ? String(approved.approvedOrder) : "")) : "",
           empName: p.empName,
-          totalSalary: p.totalSalary || "-",
+          totalSalary: approved ? (p.totalSalary || "0") : "0",
           bankInfo: "",
           image: "",
           id: null,
@@ -256,6 +259,7 @@
       // Gộp thêm thông tin ngân hàng & ảnh QR
       qrList.forEach(q => {
         const key = q.empName.trim().toLowerCase();
+        const approved = getApprovedInfo(q.empName);
         const existing = map.get(key);
         if (existing) {
           existing.bankInfo = q.bankInfo || "";
@@ -264,9 +268,9 @@
           existing.updatedAt = q.updatedAt || existing.updatedAt;
         } else {
           map.set(key, {
-            stt: getStt(q.empName),
+            stt: approved && approved.approvedOrder ? String(approved.approvedOrder) : "",
             empName: q.empName,
-            totalSalary: "Chưa tính",
+            totalSalary: approved ? "Chưa tính" : "0",
             bankInfo: q.bankInfo || "",
             image: q.image || "",
             id: q.id,
@@ -285,7 +289,7 @@
         return;
       }
 
-      tbody.innerHTML = merged.map((item, index) => `
+      tbody.innerHTML = merged.map((item) => `
         <tr>
           <td class="center"><b>${item.stt || "-"}</b></td>
           <td><strong>${item.empName}</strong></td>
@@ -298,14 +302,14 @@
             }
           </td>
           <td class="center">
-  ${isAdmin
-    ? `<div style="display:flex; flex-direction:column; gap:6px; align-items:center;">
-         ${item.id ? `<button type="button" class="btn-secondary" onclick="deleteQr(${item.id})" style="padding:5px 8px; font-size:12px;">Xóa QR</button>` : ``}
-         <button type="button" class="btn-danger" onclick="deleteEmployee('${item.empName.replace(/'/g, "\\'")}')" style="padding:5px 8px; font-size:12px;">Xóa NV</button>
-       </div>`
-    : `-`
-  }
-</td>
+            ${isAdmin
+              ? `<div style="display:flex; flex-direction:column; gap:6px; align-items:center;">
+                   ${item.id ? `<button type="button" class="btn-secondary" onclick="deleteQr(${item.id})" style="padding:5px 8px; font-size:12px;">Xóa QR</button>` : ``}
+                   <button type="button" class="btn-danger" onclick="deleteEmployee('${item.empName.replace(/'/g, "\\'")}')" style="padding:5px 8px; font-size:12px;">Xóa NV</button>
+                 </div>`
+              : `-`
+            }
+          </td>
         </tr>
       `).join("");
     }

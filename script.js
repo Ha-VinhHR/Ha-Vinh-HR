@@ -116,6 +116,11 @@ function calcNightOverlap(startMin, endMin) {
 }
 
 function render() {
+  if (!empNameEl.value.trim()) {
+    payrollBody.innerHTML = "";
+    grandTotalEl.textContent = "-";
+    return;
+  }
   const shifts = getCurrentShifts();
   payrollBody.innerHTML = "";
   let grandTotal = 0;
