@@ -137,6 +137,7 @@
         <p id="modalBank" style="margin: 0 0 12px; color: #475569; font-size: 14px;"></p>
         <img id="modalImg" src="" alt="Mã QR chuyển khoản" />
         <div style="display:flex; gap:8px; justify-content:center;">
+          <button type="button" id="modalSaveBtn" class="btn-primary" onclick="saveQrImage()" style="flex:1; background:#16a34a;">Lưu ảnh</button>
           <button type="button" id="modalDeleteBtn" class="btn-danger" style="display:none; flex:1;">Xóa mã QR</button>
           <button type="button" class="btn-secondary" onclick="closeQrModal()" style="flex:1;">Đóng lại</button>
         </div>
@@ -291,6 +292,30 @@ function openBankTransfer(empName, bankInfo, salaryText) {
       function closeQrModal() {
         document.getElementById("qrModal").classList.remove("show");
       }
+      async function saveQrImage() {
+  const imgUrl = document.getElementById("modalImg").src;
+  if (!imgUrl) return;
+  try {
+    const res = await fetch(imgUrl);
+    const blob = await res.blob();
+    const file = new File([blob], "vietqr-luong.png", { type: "image/png" });
+
+    // Trên iPhone: mở bảng chia sẻ gốc của iOS -> chọn "Lưu hình ảnh"
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: "Mã VietQR chuyển lương" });
+      return;
+    }
+
+    // Trên máy tính / Android: tự tải file ảnh về máy
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "vietqr-luong.png";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  } catch (err) {
+    window.open(imgUrl, "_blank");
+  }
+}
 
       function renderQrList() {
         const tbody = document.getElementById("qrTableBody");
