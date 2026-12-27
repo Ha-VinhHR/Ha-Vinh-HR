@@ -146,6 +146,62 @@
 
   <script src="api.js?v=2"></script>
   <script>
+    // Bảng quy đổi tên ngân hàng sang mã VietQR chuẩn
+    function detectBankCode(text) {
+      const s = String(text || "").toLowerCase();
+      if (s.includes("mb") || s.includes("mbbank") || s.includes("quân đội")) return "MB";
+      if (s.includes("vcb") || s.includes("vietcombank")) return "VCB";
+      if (s.includes("tcb") || s.includes("techcombank")) return "TCB";
+      if (s.includes("bidv")) return "BIDV";
+      if (s.includes("vtb") || s.includes("vietinbank")) return "ICB";
+      if (s.includes("agribank") || s.includes("agri")) return "VBA";
+      if (s.includes("acb")) return "ACB";
+      if (s.includes("vpbank") || s.includes("vpb")) return "VPB";
+      if (s.includes("tpbank") || s.includes("tpb")) return "TPB";
+      if (s.includes("sacombank") || s.includes("stb")) return "STB";
+      if (s.includes("vib")) return "VIB";
+      if (s.includes("hdbank") || s.includes("hdb")) return "HDB";
+      if (s.includes("ocb")) return "OCB";
+      if (s.includes("shb")) return "SHB";
+      if (s.includes("momo")) return "MOMO";
+      return "";
+    }
+
+    // Hàm tách dãy số tài khoản (lấy cụm số từ 6 đến 19 chữ số)
+    function extractAccountNumber(text) {
+      const match = String(text || "").match(/\d{6,19}/);
+      return match ? match[0] : "";
+    }
+
+    // Hàm lấy số tiền dạng số nguyên (VD: "1,250,000 đ" -> "1250000")
+    function getRawAmount(salaryText) {
+      return String(salaryText || "").replace(/\D/g, "") || "0";
+    }
+
+    // Hàm bấm nút Chuyển khoản
+    function openBankTransfer(empName, bankInfo, salaryText) {
+      const bankCode = detectBankCode(bankInfo);
+      const accountNo = extractAccountNumber(bankInfo);
+      const amount = getRawAmount(salaryText);
+      const note = encodeURIComponent(`Luong Ha Vinh - ${empName}`);
+
+      // Nếu nhận diện được cả Ngân hàng + STK -> mở VietQR Deep Link
+      if (bankCode && accountNo) {
+        const payUrl = `https://dl.vietqr.io/pay?ba=${accountNo}@${bankCode}&am=${amount}&tn=${note}`;
+        window.open(payUrl, "_blank");
+        return;
+      }
+
+      // Nếu chỉ có STK nhưng chưa rõ tên ngân hàng -> tự copy STK để dán nhanh
+      if (accountNo && navigator.clipboard) {
+        navigator.clipboard.writeText(accountNo).then(() => {
+          alert(`Đã sao chép STK: ${accountNo}\nSố tiền: ${salaryText}\nHãy mở app ngân hàng và dán để chuyển khoản!`);
+        });
+        return;
+      }
+
+      alert("Chưa đủ thông tin Ngân hàng và Số tài khoản (VD: MB Bank - 0123456789). Bạn hãy quét trực tiếp mã QR nhé!");
+    }
 
 
     const isAdmin = sessionStorage.getItem("havinh_admin_ok") === "1";
@@ -304,11 +360,12 @@
               : `<span style="color:#94a3b8; font-size:13px;">Chưa có QR</span>`
             }
           </td>
-          <td class="center">
+         <td class="center">
             ${isAdmin
               ? `<div style="display:flex; flex-direction:column; gap:6px; align-items:center;">
-                   ${item.id ? `<button type="button" class="btn-secondary" onclick="deleteQr(${item.id})" style="padding:5px 8px; font-size:12px;">Xóa QR</button>` : ``}
-                   <button type="button" class="btn-danger" onclick="deleteEmployee('${item.empName.replace(/'/g, "\\'")}')" style="padding:5px 8px; font-size:12px;">Xóa NV</button>
+                   ${item.bankInfo ? `<button type="button" onclick="openBankTransfer('${item.empName.replace(/'/g, "\\'")}', '${item.bankInfo.replace(/'/g, "\\'")}', '${String(item.totalSalary || "0").replace(/'/g, "\\'")}')" style="padding:6px 10px; font-size:12px; font-weight:600; background:#16a34a; color:#fff; border:none; border-radius:6px; cursor:pointer; width:100%;">Chuyển khoản</button>` : ``}
+                   ${item.id ? `<button type="button" class="btn-secondary" onclick="deleteQr(${item.id})" style="padding:5px 8px; font-size:12px; width:100%;">Xóa QR</button>` : ``}
+                   <button type="button" class="btn-danger" onclick="deleteEmployee('${item.empName.replace(/'/g, "\\'")}')" style="padding:5px 8px; font-size:12px; width:100%;">Xóa NV</button>
                  </div>`
               : `-`
             }
