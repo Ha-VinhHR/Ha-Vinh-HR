@@ -159,12 +159,7 @@
         <label>Ngân hàng & Số tài khoản (không bắt buộc)
           <input type="text" id="regBankInfo" placeholder="VD: MB Bank - 0123456789" />
         </label>
-        <label>Ảnh QR nhận lương (không bắt buộc)
-        <input type="file" id="regQrFile" accept="image/*" style="padding-top: 6px;" />
-        <small id="qrHint" style="display:block; color:#64748b; margin-top:4px; font-weight:normal;">
-          Nếu bạn đã gửi QR trước đó thì có thể bỏ qua. Tải ảnh mới sẽ tự động ghi đè ảnh cũ.
-        </small>
-      </label>
+      
         <div style="grid-column: 1 / -1;">
           <button type="submit" id="btnSubmit" class="btn-primary">Gửi đăng ký ca</button>
         </div>
@@ -297,50 +292,7 @@ if (navLogout) navLogout.style.display = isAdmin ? "" : "none";
 
     const QR_KEY = "havinh_qr_list";
 let qrList = JSON.parse(localStorage.getItem(QR_KEY)) || [];
-let regQrBase64 = "";
 
-const regQrFile = document.getElementById("regQrFile");
-const qrHint = document.getElementById("qrHint");
-
-// Đọc file ảnh QR khi nhân sự chọn
-if (regQrFile) {
-  regQrFile.addEventListener("change", function () {
-    const file = this.files[0];
-    if (!file) {
-      regQrBase64 = "";
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = function (e) {
-      regQrBase64 = e.target.result;
-      qrHint.innerHTML = `<span style="color:#16a34a;">Đã chọn ảnh QR mới (sẽ ghi đè nếu đã có ảnh cũ).</span>`;
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
-const regBankInput = document.getElementById("regBankInfo");
-
-nameInput.addEventListener("blur", function () {
-  const empName = this.value.trim().toLowerCase();
-  if (!empName) return;
-
-  const existing = qrList.find(item => item.empName.trim().toLowerCase() === empName);
-  if (existing) {
-    const infoParts = [];
-    if (existing.image && !regQrBase64) infoParts.push("ảnh QR");
-    if (existing.bankInfo && regBankInput && !regBankInput.value.trim()) {
-      infoParts.push(`STK (${existing.bankInfo})`);
-    }
-    if (infoParts.length > 0) {
-      qrHint.innerHTML = `<span style="color:#2563eb;">Đã có sẵn ${infoParts.join(" và ")} trên hệ thống — không cần nhập lại.</span>`;
-      return;
-    }
-  }
-  if (!regQrBase64) {
-    qrHint.innerHTML = `Nếu bạn đã gửi QR/STK trước đó thì có thể bỏ qua. Nhập hoặc tải mới sẽ tự động ghi đè thông tin cũ.`;
-  }
-});
 
     let registrations = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
   function adminLogout(e) {
@@ -595,41 +547,34 @@ nameInput.addEventListener("blur", function () {
       document.getElementById("regNote").value = "";
       renderList();
       loadOpenDates();
-      // Chỉ lưu/ghi đè khi nhân sự CÓ chọn ảnh QR mới
-const newBankInfo = regBankInput ? regBankInput.value.trim() : "";
+     const regBankInput = document.getElementById("regBankInfo");
+      const newBankInfo = regBankInput ? regBankInput.value.trim() : "";
 
-// Chỉ lưu/ghi đè khi nhân sự CÓ chọn ảnh QR mới HOẶC CÓ nhập STK mới
-if (regQrBase64 || newBankInfo) {
-  const existingIdx = qrList.findIndex(
-    item => item.empName.trim().toLowerCase() === empName.toLowerCase()
-  );
-  const oldItem = existingIdx >= 0 ? qrList[existingIdx] : {};
+      if (newBankInfo) {
+        const existingIdx = qrList.findIndex(
+          item => item.empName.trim().toLowerCase() === empName.toLowerCase()
+        );
 
-  const qrItem = {
-    id: Date.now(),
-    empName: empName,
-    bankInfo: newBankInfo || oldItem.bankInfo || "", // Không nhập mới -> giữ nguyên STK cũ
-    image: regQrBase64 || oldItem.image || "",       // Không tải ảnh mới -> giữ nguyên QR cũ
-    updatedAt: new Date().toLocaleDateString("vi-VN")
-  };
+        const qrItem = {
+          id: Date.now(),
+          empName: empName,
+          bankInfo: newBankInfo,
+          updatedAt: new Date().toLocaleDateString("vi-VN")
+        };
 
-  if (existingIdx >= 0) {
-    qrList[existingIdx] = qrItem;
-  } else {
-    qrList.unshift(qrItem);
-  }
+        if (existingIdx >= 0) {
+          qrList[existingIdx] = qrItem;
+        } else {
+          qrList.unshift(qrItem);
+        }
 
-  localStorage.setItem(QR_KEY, JSON.stringify(qrList));
-  if (typeof dbSave === "function") {
-    await dbSave(QR_KEY, qrList);
-  }
+        localStorage.setItem(QR_KEY, JSON.stringify(qrList));
+        if (typeof dbSave === "function") {
+          await dbSave(QR_KEY, qrList);
+        }
 
-  // Xóa trắng ô nhập sau khi lưu xong
-  if (regQrFile) regQrFile.value = "";
-  if (regBankInput) regBankInput.value = "";
-  regQrBase64 = "";
-  qrHint.innerHTML = `<span style="color:#16a34a;">Đã cập nhật thông tin nhận lương mới cho ${empName}.</span>`;
-}
+        regBankInput.value = "";
+      }
       alert("Đã gửi đăng ký ca thành công!");
     });
 
