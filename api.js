@@ -1,7 +1,7 @@
 // Link API Google Apps Script — sau này đổi Gmail chỉ cần thay đúng dòng này
-const API_URL = "https://script.google.com/macros/s/AKfycbynNWY0NAeQiDNconXb_ZE_utr-7FXpEdk70WakPxCAlUSEQkd1qStY0V5hdatdHXz3cQ/exec";
+const API_URL = "https://script.googleusercontent.com/a/macros/caothang.edu.vn/echo?user_content_key=AYwcFupgwEjKa3r0Pj7PVxPp3TY1_oB_BDQqCV1iaTfJKmMADNt_djtvixGKPMNiGMl3ojBneguZ0mUa2nxjgjiudl9TzvBAU8ytQaFz8UIJ8yIyV6mAozdmPHoGxO6uFI2uVpnaF3myqEQfkIL2LQidtwJ0HDSi7Zl8HSyi9b0DXh8cVgBkafZV5pjMM8DZ7mLr2aoQ6jzWhIqFrM8ZTlDid5pwcmhyr_CllQoAexB8rsFOYHhOJJTHKYhW3DrOF_BvJVjJ3fI0LqhxRckFHR2ytasUzeQ7bG_AEINhxvr8fx_AdsiIfDg&lib=Mm8UgVs-ubcsk8P6dv4qyBAMih3cO6_0i";
 
-// Tải toàn bộ 3 dữ liệu từ Google Sheets về
+// Tải toàn bộ 3 dữ liệu từ Google Shee ts về
 async function dbLoadAll() {
   try {
     const res = await fetch(`${API_URL}?t=${Date.now()}`);
