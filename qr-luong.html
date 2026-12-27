@@ -201,6 +201,7 @@ function openBankTransfer(empName, bankInfo, salaryText) {
     `Số tiền: <b style="color:#dc2626;">${salaryText}</b><br>` +
     `<span style="font-size:12px; color:#64748b;">(Nhấn giữ vào ảnh để Lưu vào Photos, sau đó mở Techcombank → Quét mã QR)</span>`;
   document.getElementById("modalImg").src = qrUrl;
+  preloadQrBlob(qrUrl);
 
   // Ẩn nút Xóa mã QR vì đây là ảnh tạo tự động
   const delBtn = document.getElementById("modalDeleteBtn");
@@ -292,30 +293,55 @@ function openBankTransfer(empName, bankInfo, salaryText) {
       function closeQrModal() {
         document.getElementById("qrModal").classList.remove("show");
       }
+    let cachedQrBlob = null;
+
+      async function preloadQrBlob(url) {
+        cachedQrBlob = null;
+        try {
+          const res = await fetch(url, { mode: "cors" });
+          if (res.ok) {
+            cachedQrBlob = await res.blob();
+          }
+        } catch (e) {
+          cachedQrBlob = null;
+        }
+      }
+
       async function saveQrImage() {
-  const imgUrl = document.getElementById("modalImg").src;
-  if (!imgUrl) return;
-  try {
-    const res = await fetch(imgUrl);
-    const blob = await res.blob();
-    const file = new File([blob], "vietqr-luong.png", { type: "image/png" });
+        const imgUrl = document.getElementById("modalImg").src;
+        if (!imgUrl) return;
 
-    // Trên iPhone: mở bảng chia sẻ gốc của iOS -> chọn "Lưu hình ảnh"
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: "Mã VietQR chuyển lương" });
-      return;
-    }
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
-    // Trên máy tính / Android: tự tải file ảnh về máy
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "vietqr-luong.png";
-    a.click();
-    URL.revokeObjectURL(a.href);
-  } catch (err) {
-    window.open(imgUrl, "_blank");
-  }
-}
+        if (cachedQrBlob) {
+          const file = new File([cachedQrBlob], "vietqr-luong.png", { type: "image/png" });
+
+          // Trên iPhone: mở bảng chia sẻ gốc của iOS -> chọn "Lưu hình ảnh"
+          if (isIOS && navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({ files: [file] });
+              return;
+            } catch (err) {
+              return;
+            }
+          }
+
+          // Trên Android & Máy tính: tải file ảnh trực tiếp về máy
+          const url = URL.createObjectURL(cachedQrBlob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "vietqr-luong.png";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          return;
+        }
+
+        // Dự phòng nếu mạng chậm chưa kịp tải trước: mở trực tiếp ảnh để nhấn giữ lưu
+        window.location.href = imgUrl;
+      }
 
       function renderQrList() {
         const tbody = document.getElementById("qrTableBody");
