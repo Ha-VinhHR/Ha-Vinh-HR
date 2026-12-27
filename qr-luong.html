@@ -179,29 +179,36 @@
       }
 
       // Hàm bấm nút Chuyển khoản
-      function openBankTransfer(empName, bankInfo, salaryText) {
-        const bankCode = detectBankCode(bankInfo);
-        const accountNo = extractAccountNumber(bankInfo);
-        const amount = getRawAmount(salaryText);
-        const note = encodeURIComponent(`Luong Ha Vinh - ${empName}`);
-        const myBankApp = "tcb";
-        // Nếu nhận diện được cả Ngân hàng + STK -> mở VietQR Deep Link
-        if (bankCode && accountNo) {
-         const payUrl = `https://dl.vietqr.io/pay?app=${myBankApp}&ba=${accountNo}@${bankCode}&am=${amount}&tn=${note}`;
-          window.open(payUrl, "_blank");
-          return;
-        }
+    // Hàm bấm nút Chuyển khoản -> Tự sinh ảnh VietQR chuẩn kèm đúng số tiền lương
+function openBankTransfer(empName, bankInfo, salaryText) {
+  const bankCode = detectBankCode(bankInfo);
+  const accountNo = extractAccountNumber(bankInfo);
+  const amount = getRawAmount(salaryText);
+  const note = `Luong Ha Vinh - ${empName}`;
 
-        // Nếu chỉ có STK nhưng chưa rõ tên ngân hàng -> tự copy STK để dán nhanh
-        if (accountNo && navigator.clipboard) {
-          navigator.clipboard.writeText(accountNo).then(() => {
-            alert(`Đã sao chép STK: ${accountNo}\nSố tiền: ${salaryText}\nHãy mở app ngân hàng và dán để chuyển khoản!`);
-          });
-          return;
-        }
+  if (!bankCode || !accountNo) {
+    alert("Chưa đủ thông tin Ngân hàng và Số tài khoản (VD: MB Bank - 0123456789). Bạn hãy quét trực tiếp mã QR nhé!");
+    return;
+  }
 
-        alert("Chưa đủ thông tin Ngân hàng và Số tài khoản (VD: MB Bank - 0123456789). Bạn hãy quét trực tiếp mã QR nhé!");
-      }
+  // Tạo link ảnh VietQR tự động (có sẵn STK, Ngân hàng, Số tiền & Nội dung)
+  const qrUrl = `https://img.vietqr.io/image/${bankCode}-${accountNo}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(note)}&accountName=${encodeURIComponent(empName)}`;
+
+  // Đổ thông tin vào hộp thoại qrModal có sẵn trên trang
+  document.getElementById("modalTitle").textContent = `Chuyển lương: ${empName}`;
+  document.getElementById("modalBank").innerHTML =
+    `<b>${bankCode} - ${accountNo}</b><br>` +
+    `Số tiền: <b style="color:#dc2626;">${salaryText}</b><br>` +
+    `<span style="font-size:12px; color:#64748b;">(Nhấn giữ vào ảnh để Lưu vào Photos, sau đó mở Techcombank → Quét mã QR)</span>`;
+  document.getElementById("modalImg").src = qrUrl;
+
+  // Ẩn nút Xóa mã QR vì đây là ảnh tạo tự động
+  const delBtn = document.getElementById("modalDeleteBtn");
+  if (delBtn) delBtn.style.display = "none";
+
+  // Mở hộp thoại lên
+  document.getElementById("qrModal").classList.add("show");
+}
 
 
       const isAdmin = sessionStorage.getItem("havinh_admin_ok") === "1";
