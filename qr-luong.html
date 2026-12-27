@@ -1,402 +1,402 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-  <meta charset="UTF-8" />
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta http-equiv="Pragma" content="no-cache" />
-  <meta http-equiv="Expires" content="0" /> 
-  <script>
-  if (sessionStorage.getItem("havinh_admin_ok") !== "1") {
-    const pass = prompt("Nhập mật khẩu Admin để xem Mã QR lương:");
-    if (pass === "havinh2026") {
-      sessionStorage.setItem("havinh_admin_ok", "1");
-    } else {
-      alert("Sai mật khẩu! Hệ thống sẽ chuyển về trang Đăng ký ca.");
-      window.location.replace("dang-ky-ca.html");
+  <!DOCTYPE html>
+  <html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" /> 
+    <script>
+    if (sessionStorage.getItem("havinh_admin_ok") !== "1") {
+      const pass = prompt("Nhập mật khẩu Admin để xem Mã QR lương:");
+      if (pass === "havinh2026") {
+        sessionStorage.setItem("havinh_admin_ok", "1");
+      } else {
+        alert("Sai mật khẩu! Hệ thống sẽ chuyển về trang Đăng ký ca.");
+        window.location.replace("dang-ky-ca.html");
+      }
     }
-  }
-</script>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mã QR Nhận Lương - Hà Vinh</title>
-  <link rel="stylesheet" href="style.css?v=2" />
-  <style>
-   
-    .qr-name-btn:hover {
-      background: #2563eb;
-      color: #fff;
-      border-color: #2563eb;
-    }
-    .preview-box {
-      margin-top: 10px;
-      text-align: center;
-      display: none;
-    }
-    .preview-box img {
-      max-width: 220px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
-    }
-    /* Hộp thoại phóng to ảnh QR khi bấm vào tên */
-    .qr-modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.75);
-      justify-content: center;
-      align-items: center;
-      z-index: 9999;
-      padding: 16px;
-    }
-    .qr-modal.show {
-      display: flex;
-    }
-    .qr-modal-content {
-      background: #fff;
-      padding: 18px;
-      border-radius: 12px;
-      max-width: 360px;
-      width: 100%;
-      text-align: center;
-    }
-    .qr-modal-content img {
-      width: 100%;
-      border-radius: 8px;
-      border: 1px solid #e2e8f0;
-      margin-bottom: 12px;
-    }
-    /* Giao diện điện thoại cho trang qr-luong.html */
-  @media (max-width: 768px) {
-    /* Ép 3 ô nhập liệu ở mục 1 xếp dọc thành 1 cột rộng 100% */
-    .card form,
-    .card .grid-3,
-    .card .grid-3-even,
-    .card .form-grid,
-    .card .qr-form-grid {
-      display: flex !important;
-      flex-direction: column !important;
-      gap: 12px !important;
-    }
+  </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mã QR Nhận Lương - Hà Vinh</title>
+    <link rel="stylesheet" href="style.css?v=2" />
+    <style>
+    
+      .qr-name-btn:hover {
+        background: #2563eb;
+        color: #fff;
+        border-color: #2563eb;
+      }
+      .preview-box {
+        margin-top: 10px;
+        text-align: center;
+        display: none;
+      }
+      .preview-box img {
+        max-width: 220px;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+      }
+      /* Hộp thoại phóng to ảnh QR khi bấm vào tên */
+      .qr-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.75);
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        padding: 16px;
+      }
+      .qr-modal.show {
+        display: flex;
+      }
+      .qr-modal-content {
+        background: #fff;
+        padding: 18px;
+        border-radius: 12px;
+        max-width: 360px;
+        width: 100%;
+        text-align: center;
+      }
+      .qr-modal-content img {
+        width: 100%;
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+        margin-bottom: 12px;
+      }
+      /* Giao diện điện thoại cho trang qr-luong.html */
+    @media (max-width: 768px) {
+      /* Ép 3 ô nhập liệu ở mục 1 xếp dọc thành 1 cột rộng 100% */
+      .card form,
+      .card .grid-3,
+      .card .grid-3-even,
+      .card .form-grid,
+      .card .qr-form-grid {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 12px !important;
+      }
 
-    .card form label,
-    .card form input,
-    .card form select,
-    .card form button {
-      width: 100% !important;
-      max-width: 100% !important;
-      box-sizing: border-box !important;
+      .card form label,
+      .card form input,
+      .card form select,
+      .card form button {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+      }
     }
-  }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <nav class="navbar no-print">
-      <span class="brand">Hà Vinh HR</span>
-      <a href="index.html" id="navIndex" style="display: none;">Tính lương & Sao kê</a>
-      <a id="navAdminLogin" href="admin-login.html" style="padding: 8px 14px; border-radius: 8px; border: 1px solid #475569; color: #e2e8f0; text-decoration: none; font-size: 14px; font-weight: 500;">Admin</a>
-      <a href="dang-ky-ca.html">Đăng ký ca</a>
-      <a href="qr-luong.html" class="active">Mã QR lương</a>
-      <a href="duyet-ca.html" id="navAdmin" style="display: none;">Admin duyệt ca</a>
-      <a id="navLogout" href="#" onclick="adminLogout(event)" style="padding: 8px 14px; border-radius: 8px; border: 1px solid #ef4444; color: #fca5a5; text-decoration: none; font-size: 14px; font-weight: 500; display: none;">Đăng xuất</a>
-    </nav>
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <nav class="navbar no-print">
+        <span class="brand">Hà Vinh HR</span>
+        <a href="index.html" id="navIndex" style="display: none;">Tính lương & Sao kê</a>
+        <a id="navAdminLogin" href="admin-login.html" style="padding: 8px 14px; border-radius: 8px; border: 1px solid #475569; color: #e2e8f0; text-decoration: none; font-size: 14px; font-weight: 500;">Admin</a>
+        <a href="dang-ky-ca.html">Đăng ký ca</a>
+        <a href="qr-luong.html" class="active">Mã QR lương</a>
+        <a href="duyet-ca.html" id="navAdmin" style="display: none;">Admin duyệt ca</a>
+        <a id="navLogout" href="#" onclick="adminLogout(event)" style="padding: 8px 14px; border-radius: 8px; border: 1px solid #ef4444; color: #fca5a5; text-decoration: none; font-size: 14px; font-weight: 500; display: none;">Đăng xuất</a>
+      </nav>
 
-    <header>
-      <h1>Mã QR Nhận Lương — Hà Vinh</h1>
-      <p>Nhấn vào tên nhân sự để hiện ảnh mã QR chuyển khoản nhanh.</p>
-    </header>
+      <header>
+        <h1>Mã QR Nhận Lương — Hà Vinh</h1>
+        <p>Nhấn vào tên nhân sự để hiện ảnh mã QR chuyển khoản nhanh.</p>
+      </header>
 
-  
-  
-    <!-- 2. Bảng tổng hợp Tên + Mức lương + Ngân hàng + Ảnh QR -->
-    <section class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-        <h2 style="margin:0;"> Danh sách chuyển lương (Tên, Mức lương & Mã QR)</h2>
-        <input type="text" id="searchQr" placeholder="Tìm theo tên nhân sự..." style="max-width: 260px;" />
-      </div>
-      <div style="overflow-x: auto;">
-        <table class="table-clean">
-          <thead>
-            <tr>
-              <th style="width: 50px;">STT</th>
-              <th>Họ và tên</th>
-              <th>Tổng lương (Sao kê)</th>
-              <th>Ngân hàng / Ghi chú</th>
-              <th style="width: 150px;">Mã QR</th>
-              <th style="width: 90px;">Thao tác</th>
-            </tr>
-          </thead>
-          <tbody id="qrTableBody"></tbody>
-        </table>
-      </div>
-    </section>
-  </div>
+    
+    
+      <!-- 2. Bảng tổng hợp Tên + Mức lương + Ngân hàng + Ảnh QR -->
+      <section class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <h2 style="margin:0;"> Danh sách chuyển lương (Tên, Mức lương & Mã QR)</h2>
+          <input type="text" id="searchQr" placeholder="Tìm theo tên nhân sự..." style="max-width: 260px;" />
+        </div>
+        <div style="overflow-x: auto;">
+          <table class="table-clean">
+            <thead>
+              <tr>
+                <th style="width: 50px;">STT</th>
+                <th>Họ và tên</th>
+                <th>Tổng lương (Sao kê)</th>
+                <th>Ngân hàng / Ghi chú</th>
+                <th style="width: 150px;">Mã QR</th>
+                <th style="width: 90px;">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="qrTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
 
-  <!-- Hộp thoại phóng to ảnh QR -->
-  <div id="qrModal" class="qr-modal" onclick="closeQrModal()">
-    <div class="qr-modal-content" onclick="event.stopPropagation()">
-      <h3 id="modalTitle" style="margin: 0 0 6px;"></h3>
-      <p id="modalBank" style="margin: 0 0 12px; color: #475569; font-size: 14px;"></p>
-      <img id="modalImg" src="" alt="Mã QR chuyển khoản" />
-      <div style="display:flex; gap:8px; justify-content:center;">
-        <button type="button" id="modalDeleteBtn" class="btn-danger" style="display:none; flex:1;">Xóa mã QR</button>
-        <button type="button" class="btn-secondary" onclick="closeQrModal()" style="flex:1;">Đóng lại</button>
+    <!-- Hộp thoại phóng to ảnh QR -->
+    <div id="qrModal" class="qr-modal" onclick="closeQrModal()">
+      <div class="qr-modal-content" onclick="event.stopPropagation()">
+        <h3 id="modalTitle" style="margin: 0 0 6px;"></h3>
+        <p id="modalBank" style="margin: 0 0 12px; color: #475569; font-size: 14px;"></p>
+        <img id="modalImg" src="" alt="Mã QR chuyển khoản" />
+        <div style="display:flex; gap:8px; justify-content:center;">
+          <button type="button" id="modalDeleteBtn" class="btn-danger" style="display:none; flex:1;">Xóa mã QR</button>
+          <button type="button" class="btn-secondary" onclick="closeQrModal()" style="flex:1;">Đóng lại</button>
+        </div>
       </div>
     </div>
-  </div>
 
-  <script src="api.js?v=2"></script>
-  <script>
-    // Bảng quy đổi tên ngân hàng sang mã VietQR chuẩn
-    function detectBankCode(text) {
-      const s = String(text || "").toLowerCase();
-      if (s.includes("mb") || s.includes("mbbank") || s.includes("quân đội")) return "MB";
-      if (s.includes("vcb") || s.includes("vietcombank")) return "VCB";
-      if (s.includes("tcb") || s.includes("techcombank")) return "TCB";
-      if (s.includes("bidv")) return "BIDV";
-      if (s.includes("vtb") || s.includes("vietinbank")) return "ICB";
-      if (s.includes("agribank") || s.includes("agri")) return "VBA";
-      if (s.includes("acb")) return "ACB";
-      if (s.includes("vpbank") || s.includes("vpb")) return "VPB";
-      if (s.includes("tpbank") || s.includes("tpb")) return "TPB";
-      if (s.includes("sacombank") || s.includes("stb")) return "STB";
-      if (s.includes("vib")) return "VIB";
-      if (s.includes("hdbank") || s.includes("hdb")) return "HDB";
-      if (s.includes("ocb")) return "OCB";
-      if (s.includes("shb")) return "SHB";
-      if (s.includes("momo")) return "MOMO";
-      return "";
-    }
-
-    // Hàm tách dãy số tài khoản (lấy cụm số từ 6 đến 19 chữ số)
-    function extractAccountNumber(text) {
-      const match = String(text || "").match(/\d{6,19}/);
-      return match ? match[0] : "";
-    }
-
-    // Hàm lấy số tiền dạng số nguyên (VD: "1,250,000 đ" -> "1250000")
-    function getRawAmount(salaryText) {
-      return String(salaryText || "").replace(/\D/g, "") || "0";
-    }
-
-    // Hàm bấm nút Chuyển khoản
-    function openBankTransfer(empName, bankInfo, salaryText) {
-      const bankCode = detectBankCode(bankInfo);
-      const accountNo = extractAccountNumber(bankInfo);
-      const amount = getRawAmount(salaryText);
-      const note = encodeURIComponent(`Luong Ha Vinh - ${empName}`);
-
-      // Nếu nhận diện được cả Ngân hàng + STK -> mở VietQR Deep Link
-      if (bankCode && accountNo) {
-        const payUrl = `https://dl.vietqr.io/pay?ba=${accountNo}@${bankCode}&am=${amount}&tn=${note}`;
-        window.open(payUrl, "_blank");
-        return;
+    <script src="api.js?v=2"></script>
+    <script>
+      // Bảng quy đổi tên ngân hàng sang mã VietQR chuẩn
+      function detectBankCode(text) {
+        const s = String(text || "").toLowerCase();
+        if (s.includes("mb") || s.includes("mbbank") || s.includes("quân đội")) return "MB";
+        if (s.includes("vcb") || s.includes("vietcombank")) return "VCB";
+        if (s.includes("tcb") || s.includes("techcombank")) return "TCB";
+        if (s.includes("bidv")) return "BIDV";
+        if (s.includes("vtb") || s.includes("vietinbank")) return "ICB";
+        if (s.includes("agribank") || s.includes("agri")) return "VBA";
+        if (s.includes("acb")) return "ACB";
+        if (s.includes("vpbank") || s.includes("vpb")) return "VPB";
+        if (s.includes("tpbank") || s.includes("tpb")) return "TPB";
+        if (s.includes("sacombank") || s.includes("stb")) return "STB";
+        if (s.includes("vib")) return "VIB";
+        if (s.includes("hdbank") || s.includes("hdb")) return "HDB";
+        if (s.includes("ocb")) return "OCB";
+        if (s.includes("shb")) return "SHB";
+        if (s.includes("momo")) return "MOMO";
+        return "";
       }
 
-      // Nếu chỉ có STK nhưng chưa rõ tên ngân hàng -> tự copy STK để dán nhanh
-      if (accountNo && navigator.clipboard) {
-        navigator.clipboard.writeText(accountNo).then(() => {
-          alert(`Đã sao chép STK: ${accountNo}\nSố tiền: ${salaryText}\nHãy mở app ngân hàng và dán để chuyển khoản!`);
-        });
-        return;
+      // Hàm tách dãy số tài khoản (lấy cụm số từ 6 đến 19 chữ số)
+      function extractAccountNumber(text) {
+        const match = String(text || "").match(/\d{6,19}/);
+        return match ? match[0] : "";
       }
 
-      alert("Chưa đủ thông tin Ngân hàng và Số tài khoản (VD: MB Bank - 0123456789). Bạn hãy quét trực tiếp mã QR nhé!");
-    }
-
-
-    const isAdmin = sessionStorage.getItem("havinh_admin_ok") === "1";
-    const navIndex = document.getElementById("navIndex");
-    const navAdmin = document.getElementById("navAdmin");
-    const navAdminLogin = document.getElementById("navAdminLogin");
-    const navLogout = document.getElementById("navLogout");
-
-    if (navIndex) navIndex.style.display = isAdmin ? "" : "none";
-    if (navAdmin) navAdmin.style.display = isAdmin ? "" : "none";
-    if (navAdminLogin) navAdminLogin.style.display = isAdmin ? "none" : "";
-    if (navLogout) navLogout.style.display = isAdmin ? "" : "none";
-
-    function adminLogout(e) {
-  e.preventDefault();
-  sessionStorage.removeItem("havinh_admin_ok");
-  window.location.replace("dang-ky-ca.html");
-}
-    const QR_KEY = "havinh_qr_list";
-    let qrList = JSON.parse(localStorage.getItem(QR_KEY)) || [];
-    const PAYROLL_KEY = "havinh_payroll_summary";
-    let payrollList = JSON.parse(localStorage.getItem(PAYROLL_KEY)) || []; 
-   const searchQr = document.getElementById("searchQr");
-    if (searchQr) searchQr.addEventListener("input", renderQrList);
-
-   
-
-
-   async function deleteQr(id) {
-      if (!confirm("Bạn có chắc muốn xóa mã QR này?")) return;
-      qrList = qrList.filter(item => item.id !== id);
-      localStorage.setItem(QR_KEY, JSON.stringify(qrList));
-      if (typeof dbSave === "function") {
-        await dbSave(QR_KEY, qrList);
-      }
-      closeQrModal();
-      renderQrList();
-    }
-
-    async function deleteEmployee(empName) {
-      if (!confirm(`Bạn có chắc muốn xóa toàn bộ dữ liệu lương và QR của "${empName}" khỏi danh sách?`)) return;
-      const target = empName.trim().toLowerCase();
-
-  // Xóa khỏi danh sách tóm tắt lương
-  payrollList = payrollList.filter(p => p.empName.trim().toLowerCase() !== target);
-  localStorage.setItem(PAYROLL_KEY, JSON.stringify(payrollList));
-  if (typeof dbSave === "function") await dbSave(PAYROLL_KEY, payrollList);
-
-  // Xóa khỏi danh sách QR (nếu có)
-  qrList = qrList.filter(q => q.empName.trim().toLowerCase() !== target);
-  localStorage.setItem(QR_KEY, JSON.stringify(qrList));
-  if (typeof dbSave === "function") await dbSave(QR_KEY, qrList);
-
-  renderQrList();
-}
-     
-
-    
-    
-
-    function openQrModal(id) {
-      const item = qrList.find(x => x.id === id);
-      if (!item) return;
-      document.getElementById("modalTitle").textContent = item.empName;
-      document.getElementById("modalBank").textContent = item.bankInfo
-        ? `${item.bankInfo} (Cập nhật: ${item.updatedAt || ""})`
-        : `Cập nhật: ${item.updatedAt || "Mới nhất"}`;
-      document.getElementById("modalImg").src = item.image;
-
-      const delBtn = document.getElementById("modalDeleteBtn");
-      if (isAdmin) {
-        delBtn.style.display = "";
-        delBtn.onclick = () => deleteQr(item.id);
-      } else {
-        delBtn.style.display = "none";
+      // Hàm lấy số tiền dạng số nguyên (VD: "1,250,000 đ" -> "1250000")
+      function getRawAmount(salaryText) {
+        return String(salaryText || "").replace(/\D/g, "") || "0";
       }
 
-      document.getElementById("qrModal").classList.add("show");
-    }
+      // Hàm bấm nút Chuyển khoản
+      function openBankTransfer(empName, bankInfo, salaryText) {
+        const bankCode = detectBankCode(bankInfo);
+        const accountNo = extractAccountNumber(bankInfo);
+        const amount = getRawAmount(salaryText);
+        const note = encodeURIComponent(`Luong Ha Vinh - ${empName}`);
+        const myBankApp = "tcb";
+        // Nếu nhận diện được cả Ngân hàng + STK -> mở VietQR Deep Link
+        if (bankCode && accountNo) {
+         const payUrl = `https://dl.vietqr.io/pay?app=${myBankApp}&ba=${accountNo}@${bankCode}&am=${amount}&tn=${note}`;
+          window.open(payUrl, "_blank");
+          return;
+        }
 
-    function closeQrModal() {
-      document.getElementById("qrModal").classList.remove("show");
-    }
-
-    function renderQrList() {
-      const tbody = document.getElementById("qrTableBody");
-      if (!tbody) return;
-
-      const keyword = (searchQr?.value || "").trim().toLowerCase();
-      const map = new Map();
-      const regs = JSON.parse(localStorage.getItem("havinh_registrations")) || [];
-
-      const getApprovedInfo = (name) => {
-        return regs.find(
-          r => r.status === "approved" && r.empName.trim().toLowerCase() === name.trim().toLowerCase()
-        );
-      };
-
-      // Đưa danh sách lương từ trang index.html vào trước
-      payrollList.forEach(p => {
-        const key = p.empName.trim().toLowerCase();
-        const approved = getApprovedInfo(p.empName);
-        map.set(key, {
-          stt: approved ? (p.stt || (approved.approvedOrder ? String(approved.approvedOrder) : "")) : "",
-          empName: p.empName,
-          totalSalary: approved ? (p.totalSalary || "0") : "0",
-          bankInfo: "",
-          image: "",
-          id: null,
-          updatedAt: p.updatedAt || ""
-        });
-      });
-
-      // Gộp thêm thông tin ngân hàng & ảnh QR
-      qrList.forEach(q => {
-        const key = q.empName.trim().toLowerCase();
-        const approved = getApprovedInfo(q.empName);
-        const existing = map.get(key);
-        if (existing) {
-          existing.bankInfo = q.bankInfo || "";
-          existing.image = q.image || "";
-          existing.id = q.id;
-          existing.updatedAt = q.updatedAt || existing.updatedAt;
-        } else {
-          map.set(key, {
-            stt: approved && approved.approvedOrder ? String(approved.approvedOrder) : "",
-            empName: q.empName,
-            totalSalary: approved ? "Chưa tính" : "0",
-            bankInfo: q.bankInfo || "",
-            image: q.image || "",
-            id: q.id,
-            updatedAt: q.updatedAt || ""
+        // Nếu chỉ có STK nhưng chưa rõ tên ngân hàng -> tự copy STK để dán nhanh
+        if (accountNo && navigator.clipboard) {
+          navigator.clipboard.writeText(accountNo).then(() => {
+            alert(`Đã sao chép STK: ${accountNo}\nSố tiền: ${salaryText}\nHãy mở app ngân hàng và dán để chuyển khoản!`);
           });
+          return;
         }
-      });
 
-      const merged = Array.from(map.values()).filter(item =>
-        item.empName.toLowerCase().includes(keyword) ||
-        (item.bankInfo || "").toLowerCase().includes(keyword)
-      );
-
-      if (merged.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="center" style="color:#64748b; padding:16px;">Chưa có dữ liệu nhân sự hoặc mã QR nào.</td></tr>`;
-        return;
+        alert("Chưa đủ thông tin Ngân hàng và Số tài khoản (VD: MB Bank - 0123456789). Bạn hãy quét trực tiếp mã QR nhé!");
       }
 
-      tbody.innerHTML = merged.map((item) => `
-        <tr>
-          <td class="center"><b>${item.stt || "-"}</b></td>
-          <td><strong>${item.empName}</strong></td>
-          <td class="center" style="color:#dc2626; font-weight:700; font-size:15px;">${item.totalSalary}</td>
-          <td>${item.bankInfo || '<span style="color:#94a3b8;">-</span>'}</td>
-          <td class="center">
-            ${item.image
-              ? `<img src="${item.image}" alt="QR ${item.empName}" onclick="openQrModal(${item.id})" style="width:100px; height:100px; object-fit:contain; border-radius:6px; border:1px solid #cbd5e1; cursor:pointer;" title="Bấm để phóng to" />`
-              : `<span style="color:#94a3b8; font-size:13px;">Chưa có QR</span>`
-            }
-          </td>
-         <td class="center">
-            ${isAdmin
-              ? `<div style="display:flex; flex-direction:column; gap:6px; align-items:center;">
-                   ${item.bankInfo ? `<button type="button" onclick="openBankTransfer('${item.empName.replace(/'/g, "\\'")}', '${item.bankInfo.replace(/'/g, "\\'")}', '${String(item.totalSalary || "0").replace(/'/g, "\\'")}')" style="padding:6px 10px; font-size:12px; font-weight:600; background:#16a34a; color:#fff; border:none; border-radius:6px; cursor:pointer; width:100%;">Chuyển khoản</button>` : ``}
-                   ${item.id ? `<button type="button" class="btn-secondary" onclick="deleteQr(${item.id})" style="padding:5px 8px; font-size:12px; width:100%;">Xóa QR</button>` : ``}
-                   <button type="button" class="btn-danger" onclick="deleteEmployee('${item.empName.replace(/'/g, "\\'")}')" style="padding:5px 8px; font-size:12px; width:100%;">Xóa NV</button>
-                 </div>`
-              : `-`
-            }
-          </td> 
-        </tr>
-      `).join("");
-    }
 
-    async function initQrPage() {
-      renderQrList(); // Hiện ngay dữ liệu cũ trong máy
+      const isAdmin = sessionStorage.getItem("havinh_admin_ok") === "1";
+      const navIndex = document.getElementById("navIndex");
+      const navAdmin = document.getElementById("navAdmin");
+      const navAdminLogin = document.getElementById("navAdminLogin");
+      const navLogout = document.getElementById("navLogout");
 
-      if (typeof dbLoadAll === "function") {
-        const data = await dbLoadAll();
-        if (data) {
-          if (data[QR_KEY]) {
-            qrList = data[QR_KEY];
-            localStorage.setItem(QR_KEY, JSON.stringify(qrList));
-          }
-          if (data[PAYROLL_KEY]) {
-            payrollList = data[PAYROLL_KEY];
-            localStorage.setItem(PAYROLL_KEY, JSON.stringify(payrollList));
-          }
-          if (data.havinh_registrations) {
-            localStorage.setItem("havinh_registrations", JSON.stringify(data.havinh_registrations));
-          }
-          renderQrList();
+      if (navIndex) navIndex.style.display = isAdmin ? "" : "none";
+      if (navAdmin) navAdmin.style.display = isAdmin ? "" : "none";
+      if (navAdminLogin) navAdminLogin.style.display = isAdmin ? "none" : "";
+      if (navLogout) navLogout.style.display = isAdmin ? "" : "none";
+
+      function adminLogout(e) {
+    e.preventDefault();
+    sessionStorage.removeItem("havinh_admin_ok");
+    window.location.replace("dang-ky-ca.html");
+  }
+      const QR_KEY = "havinh_qr_list";
+      let qrList = JSON.parse(localStorage.getItem(QR_KEY)) || [];
+      const PAYROLL_KEY = "havinh_payroll_summary";
+      let payrollList = JSON.parse(localStorage.getItem(PAYROLL_KEY)) || []; 
+    const searchQr = document.getElementById("searchQr");
+      if (searchQr) searchQr.addEventListener("input", renderQrList);
+
+    
+
+
+    async function deleteQr(id) {
+        if (!confirm("Bạn có chắc muốn xóa mã QR này?")) return;
+        qrList = qrList.filter(item => item.id !== id);
+        localStorage.setItem(QR_KEY, JSON.stringify(qrList));
+        if (typeof dbSave === "function") {
+          await dbSave(QR_KEY, qrList);
         }
-    }
-}
+        closeQrModal();
+        renderQrList();
+      }
 
-    initQrPage();
-  </script>
-</body>
-</html>
+      async function deleteEmployee(empName) {
+        if (!confirm(`Bạn có chắc muốn xóa toàn bộ dữ liệu lương và QR của "${empName}" khỏi danh sách?`)) return;
+        const target = empName.trim().toLowerCase();
+
+    // Xóa khỏi danh sách tóm tắt lương
+    payrollList = payrollList.filter(p => p.empName.trim().toLowerCase() !== target);
+    localStorage.setItem(PAYROLL_KEY, JSON.stringify(payrollList));
+    if (typeof dbSave === "function") await dbSave(PAYROLL_KEY, payrollList);
+
+    // Xóa khỏi danh sách QR (nếu có)
+    qrList = qrList.filter(q => q.empName.trim().toLowerCase() !== target);
+    localStorage.setItem(QR_KEY, JSON.stringify(qrList));
+    if (typeof dbSave === "function") await dbSave(QR_KEY, qrList);
+
+    renderQrList();
+  }
+      
+
+      
+      
+
+      function openQrModal(id) {
+        const item = qrList.find(x => x.id === id);
+        if (!item) return;
+        document.getElementById("modalTitle").textContent = item.empName;
+        document.getElementById("modalBank").textContent = item.bankInfo
+          ? `${item.bankInfo} (Cập nhật: ${item.updatedAt || ""})`
+          : `Cập nhật: ${item.updatedAt || "Mới nhất"}`;
+        document.getElementById("modalImg").src = item.image;
+
+        const delBtn = document.getElementById("modalDeleteBtn");
+        if (isAdmin) {
+          delBtn.style.display = "";
+          delBtn.onclick = () => deleteQr(item.id);
+        } else {
+          delBtn.style.display = "none";
+        }
+
+        document.getElementById("qrModal").classList.add("show");
+      }
+
+      function closeQrModal() {
+        document.getElementById("qrModal").classList.remove("show");
+      }
+
+      function renderQrList() {
+        const tbody = document.getElementById("qrTableBody");
+        if (!tbody) return;
+
+        const keyword = (searchQr?.value || "").trim().toLowerCase();
+        const map = new Map();
+        const regs = JSON.parse(localStorage.getItem("havinh_registrations")) || [];
+
+        const getApprovedInfo = (name) => {
+          return regs.find(
+            r => r.status === "approved" && r.empName.trim().toLowerCase() === name.trim().toLowerCase()
+          );
+        };
+
+        // Đưa danh sách lương từ trang index.html vào trước
+        payrollList.forEach(p => {
+          const key = p.empName.trim().toLowerCase();
+          const approved = getApprovedInfo(p.empName);
+          map.set(key, {
+            stt: approved ? (p.stt || (approved.approvedOrder ? String(approved.approvedOrder) : "")) : "",
+            empName: p.empName,
+            totalSalary: approved ? (p.totalSalary || "0") : "0",
+            bankInfo: "",
+            image: "",
+            id: null,
+            updatedAt: p.updatedAt || ""
+          });
+        });
+
+        // Gộp thêm thông tin ngân hàng & ảnh QR
+        qrList.forEach(q => {
+          const key = q.empName.trim().toLowerCase();
+          const approved = getApprovedInfo(q.empName);
+          const existing = map.get(key);
+          if (existing) {
+            existing.bankInfo = q.bankInfo || "";
+            existing.image = q.image || "";
+            existing.id = q.id;
+            existing.updatedAt = q.updatedAt || existing.updatedAt;
+          } else {
+            map.set(key, {
+              stt: approved && approved.approvedOrder ? String(approved.approvedOrder) : "",
+              empName: q.empName,
+              totalSalary: approved ? "Chưa tính" : "0",
+              bankInfo: q.bankInfo || "",
+              image: q.image || "",
+              id: q.id,
+              updatedAt: q.updatedAt || ""
+            });
+          }
+        });
+
+        const merged = Array.from(map.values()).filter(item =>
+          item.empName.toLowerCase().includes(keyword) ||
+          (item.bankInfo || "").toLowerCase().includes(keyword)
+        );
+
+        if (merged.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" class="center" style="color:#64748b; padding:16px;">Chưa có dữ liệu nhân sự hoặc mã QR nào.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = merged.map((item) => `
+          <tr>
+            <td class="center"><b>${item.stt || "-"}</b></td>
+            <td><strong>${item.empName}</strong></td>
+            <td class="center" style="color:#dc2626; font-weight:700; font-size:15px;">${item.totalSalary}</td>
+            <td>${item.bankInfo || '<span style="color:#94a3b8;">-</span>'}</td>
+            <td class="center">
+              ${item.image
+                ? `<img src="${item.image}" alt="QR ${item.empName}" onclick="openQrModal(${item.id})" style="width:100px; height:100px; object-fit:contain; border-radius:6px; border:1px solid #cbd5e1; cursor:pointer;" title="Bấm để phóng to" />`
+                : `<span style="color:#94a3b8; font-size:13px;">Chưa có QR</span>`
+              }
+            </td>
+          <td class="center">
+              ${isAdmin
+                ? `<div style="display:flex; flex-direction:column; gap:6px; align-items:center;">
+                    ${item.bankInfo ? `<button type="button" onclick="openBankTransfer('${item.empName.replace(/'/g, "\\'")}', '${item.bankInfo.replace(/'/g, "\\'")}', '${String(item.totalSalary || "0").replace(/'/g, "\\'")}')" style="padding:6px 10px; font-size:12px; font-weight:600; background:#16a34a; color:#fff; border:none; border-radius:6px; cursor:pointer; width:100%;">Chuyển khoản</button>` : ``}
+                    ${item.id ? `<button type="button" class="btn-secondary" onclick="deleteQr(${item.id})" style="padding:5px 8px; font-size:12px; width:100%;">Xóa QR</button>` : ``}
+                    <button type="button" class="btn-danger" onclick="deleteEmployee('${item.empName.replace(/'/g, "\\'")}')" style="padding:5px 8px; font-size:12px; width:100%;">Xóa NV</button>
+                  </div>`
+                : `-`
+              }
+            </td> 
+          </tr>
+        `).join("");
+      }
+
+      async function initQrPage() {
+        renderQrList(); // Hiện ngay dữ liệu cũ trong máy
+
+        if (typeof dbLoadAll === "function") {
+          const data = await dbLoadAll();
+          if (data) {
+            if (data[QR_KEY]) {
+              qrList = data[QR_KEY];
+              localStorage.setItem(QR_KEY, JSON.stringify(qrList));
+            }
+            if (data[PAYROLL_KEY]) {
+              payrollList = data[PAYROLL_KEY];
+              localStorage.setItem(PAYROLL_KEY, JSON.stringify(payrollList));
+            }
+            if (data.havinh_registrations) {
+              localStorage.setItem("havinh_registrations", JSON.stringify(data.havinh_registrations));
+            }
+            renderQrList();
+          }
+      }
+  }
+
+      initQrPage();
+    </script>
+  </body>
+  </html>
