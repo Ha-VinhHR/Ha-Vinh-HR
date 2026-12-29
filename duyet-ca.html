@@ -414,8 +414,21 @@ function setupTimeCombo(inputId) {
     });
 }
 
+initPage();
 
-    initPage();
+    // Tự động cập nhật ngầm danh sách mỗi 10 giây (tạm dừng nếu đang gõ hoặc đang sửa ca)
+    setInterval(() => {
+      const active = document.activeElement;
+      const dangNhapLieu = active && (
+        active.tagName === "INPUT" ||
+        active.tagName === "TEXTAREA" ||
+        active.tagName === "SELECT"
+      );
+
+      if (!dangNhapLieu && editingDate === null) {
+        initPage();
+      }
+    }, 10000);
   </script>
 </body>
 </html>
