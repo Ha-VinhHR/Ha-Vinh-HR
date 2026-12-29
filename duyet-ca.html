@@ -290,7 +290,7 @@ if (sessionStorage.getItem("havinh_admin_ok") !== "1") {
             </tr>
           `).join("");
     }
-
+    let isSaving = false;
     window.approve = function(regId) {
       const r = registrations.find(x => x.id === regId);
       if (!r) return;
@@ -318,7 +318,9 @@ if (sessionStorage.getItem("havinh_admin_ok") !== "1") {
 
       renderAdmin();
       renderQuotas();
-      dbSave(REG_KEY, registrations); // Gửi ngầm
+      isSaving = true;
+      dbSave(REG_KEY, registrations);
+      setTimeout(() => { isSaving = false; }, 5000); // Gửi ngầm
       alert(`Đã duyệt! ${r.empName} được xếp số ${r.approvedOrder} cho ngày ${r.date}.`);
     };
 
@@ -327,7 +329,9 @@ if (sessionStorage.getItem("havinh_admin_ok") !== "1") {
       if (r) r.status = "rejected";
       localStorage.setItem(REG_KEY, JSON.stringify(registrations));
       renderAdmin();
+      isSaving = true;
       dbSave(REG_KEY, registrations);
+      setTimeout(() => { isSaving = false; }, 5000);
     };
 
   window.removeReg = function(regId) {
@@ -336,7 +340,9 @@ if (sessionStorage.getItem("havinh_admin_ok") !== "1") {
       localStorage.setItem(REG_KEY, JSON.stringify(registrations));
       renderAdmin();
       renderQuotas();
+      isSaving = true;
       dbSave(REG_KEY, registrations);
+      setTimeout(() => { isSaving = false; }, 5000);
     };
 
   async function initPage() {
@@ -425,7 +431,7 @@ initPage();
         active.tagName === "SELECT"
       );
 
-      if (!dangNhapLieu && editingDate === null) {
+     if (!dangNhapLieu && editingDate === null && !isSaving) {
         initPage();
       }
     }, 10000);
