@@ -279,7 +279,7 @@
        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
           <div id="postTabs" class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
           <div id="adminPrintBox" style="display: none; gap: 8px; flex-wrap: wrap; align-items: center;">
-            <select id="printDateFilter" class="no-print" style="height:34px; width:auto; padding:0 10px; border-radius:6px; border:1px solid #cbd5e1; font-size:13px; background:#fff;">
+        <select id="printDateFilter" onchange="renderList()" class="no-print" style="height:34px; width:auto; padding:0 10px; border-radius:6px; border:1px solid #cbd5e1; font-size:13px; background:#fff;">
               <option value="ALL">In: Tất cả ngày</option>
             </select>
             <button type="button" class="no-print" onclick="printApprovedList()" style="padding:7px 14px; border-radius:6px; border:none; cursor:pointer; background:#16a34a; color:#fff; font-weight:600; font-size:13px;">
@@ -564,19 +564,26 @@ let qrList = JSON.parse(localStorage.getItem(QR_KEY)) || [];
 
       // 3. Chỉ hiển thị đúng kỳ POST đang chọn
       const keysToShow = [selectedPostTab];
-      // Tự cập nhật danh sách ngày có trong kỳ POST đang chọn vào ô chọn ngày in
+     // Tự cập nhật danh sách ngày có trong kỳ POST đang chọn vào ô chọn ngày in
       const printDateFilterEl = document.getElementById("printDateFilter");
+      let selectedDateFilter = "ALL";
       if (printDateFilterEl) {
         const oldVal = printDateFilterEl.value;
         const datesInPost = [...new Set(groups[selectedPostTab].map(r => r.date).filter(Boolean))].sort();
         printDateFilterEl.innerHTML =
           `<option value="ALL">In: Tất cả ngày</option>` +
           datesInPost.map(d => `<option value="${d}">Ngày: ${d}</option>`).join("");
-        printDateFilterEl.value = datesInPost.includes(oldVal) ? oldVal : "ALL";
+        selectedDateFilter = datesInPost.includes(oldVal) ? oldVal : "ALL";
+        printDateFilterEl.value = selectedDateFilter;
       }
 
       regListContainer.innerHTML = keysToShow.map(postKey => {
-        const sorted = [...groups[postKey]].sort((a, b) => {
+        // Lọc đúng ngày đang chọn (nếu không phải "ALL")
+        const filteredByDate = selectedDateFilter === "ALL"
+          ? groups[postKey]
+          : groups[postKey].filter(r => r.date === selectedDateFilter);
+
+        const sorted = [...filteredByDate].sort((a, b) => {
           if (a.status === "approved" && b.status === "approved") {
             return (a.approvedOrder || 0) - (b.approvedOrder || 0);
           }
