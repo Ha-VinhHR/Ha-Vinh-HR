@@ -504,7 +504,7 @@ let qrList = JSON.parse(localStorage.getItem(QR_KEY)) || [];
         `;
       }).join("");
     }
-
+    let isSaving = false;
     document.getElementById("regForm").addEventListener("submit",async (e) => {
       e.preventDefault();
       if (!dateSelect.value) {
@@ -530,8 +530,7 @@ let qrList = JSON.parse(localStorage.getItem(QR_KEY)) || [];
       const selectedInfo = quotas[selectedDate];
 
       
-
-      registrations.push({
+const newReg = {
         id: Date.now(),
         empId: "",
         empName: nameInput.value.trim(),
@@ -542,11 +541,16 @@ let qrList = JSON.parse(localStorage.getItem(QR_KEY)) || [];
         note: document.getElementById("regNote").value.trim(),
         status: "pending",
         approvedOrder: null
-      });
-     await dbSave(STORAGE_KEY, registrations);
+      };
+  registrations.push(newReg);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(registrations));
       document.getElementById("regNote").value = "";
       renderList();
       loadOpenDates();
+
+      isSaving = true;
+      dbAppendRegistration(newReg);
+      setTimeout(() => { isSaving = false; }, 5000);
      const regBankInput = document.getElementById("regBankInfo");
       const newBankInfo = regBankInput ? regBankInput.value.trim() : "";
 
@@ -664,6 +668,18 @@ let qrList = JSON.parse(localStorage.getItem(QR_KEY)) || [];
 setupTimeCombo("quotaStart");
 setupTimeCombo("regTime");
     initPage();
+    setInterval(() => {
+      const active = document.activeElement;
+      const dangNhapLieu = active && (
+        active.tagName === "INPUT" ||
+        active.tagName === "TEXTAREA" ||
+        active.tagName === "SELECT"
+      );
+
+      if (!dangNhapLieu && !isSaving) {
+        initPage();
+      }
+    }, 10000);
   </script>
 </body>
 </html>

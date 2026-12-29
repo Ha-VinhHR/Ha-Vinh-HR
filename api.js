@@ -44,3 +44,21 @@ async function dbSave(key, value) {
     alert("Có lỗi khi lưu dữ liệu lên hệ thống! Vui lòng thử lại.");
   }
 }
+// Nối thêm 1 lượt đăng ký ca mới (chống ghi đè khi nhiều người bấm cùng lúc)
+async function dbAppendRegistration(newReg) {
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "appendReg",
+        key: "havinh_registrations",
+        item: newReg
+      })
+    });
+    return await res.json();
+  } catch (err) {
+    console.error("Lỗi nối thêm đăng ký ca:", err);
+    return { ok: false };
+  }
+}
