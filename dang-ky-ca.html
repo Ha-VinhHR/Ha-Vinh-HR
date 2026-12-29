@@ -548,10 +548,12 @@ const newReg = {
       renderList();
       loadOpenDates();
 
+     const btn = document.getElementById("btnSubmit");
+      btn.disabled = true;
+      btn.textContent = "Đang gửi lên hệ thống...";
       isSaving = true;
-      dbAppendRegistration(newReg);
-      setTimeout(() => { isSaving = false; }, 5000);
-     const regBankInput = document.getElementById("regBankInfo");
+
+      const regBankInput = document.getElementById("regBankInfo");
       const newBankInfo = regBankInput ? regBankInput.value.trim() : "";
 
       if (newBankInfo) {
@@ -579,7 +581,19 @@ const newReg = {
 
         regBankInput.value = "";
       }
-      alert("Đã gửi đăng ký ca thành công!");
+
+      const res = await dbAppendRegistration(newReg);
+      btn.disabled = false;
+      btn.textContent = "Gửi đăng ký ca";
+      isSaving = false;
+
+      if (res && res.ok) {
+        alert("Đã gửi đăng ký ca thành công!");
+      } else if (res && res.duplicate) {
+        alert(`Bạn (${empName}) đã đăng ký ngày ${selectedDate} rồi!`);
+      } else {
+        alert("Gửi chưa thành công lên Google Sheets! Vui lòng kiểm tra mạng và thử lại.");
+      }
     });
 
     async function initPage() {
