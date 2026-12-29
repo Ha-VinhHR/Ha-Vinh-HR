@@ -66,70 +66,90 @@
     display: none;
   }
 
-  @media print {
-
-  /* Ẩn nút POST khi in */
-  #postTabs {
-    display: none !important;
-  }
-
-  /* Ép bảng kéo rộng đủ 100% bằng đúng thanh tiêu đề Kỳ POST */
-  .print-area table,
-  table.table-clean {
-    width: 100% !important;
-    min-width: 100% !important;
-    max-width: 100% !important;
-    table-layout: fixed !important;
-    border-collapse: collapse !important;
-  }
-    .navbar, header, .no-print, #slotBanner, #regForm {
-      display: none !important;
+ @media print {
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
     }
-    .card:not(.print-area) {
-      display: none !important;
-    }
+
+    /* Ẩn toàn bộ phần không quan trọng khi in */
+    .navbar,
+    header,
+    .no-print,
+    #slotBanner,
+    #regForm,
+    #postTabs,
+    #adminPrintBox,
+    .print-area > div:first-child,
+    .print-area span,
+    .card:not(.print-area),
     tr.hide-on-print {
       display: none !important;
     }
-    body, .container, .card.print-area {
+
+    body,
+    .container,
+    .card.print-area,
+    #regListContainer,
+    #regListContainer > div {
       margin: 0 !important;
       padding: 0 !important;
       box-shadow: none !important;
       border: none !important;
       width: 100% !important;
       max-width: 100% !important;
+      background: #fff !important;
     }
-    table {
+
+    /* Ép bảng kéo rộng đủ 100% trang giấy A4 */
+    .print-area table,
+    table.table-clean {
+      display: table !important;
       width: 100% !important;
+      min-width: 100% !important;
+      max-width: 100% !important;
+      table-layout: fixed !important;
       border-collapse: collapse !important;
     }
-    th, td {
+
+    .print-area thead {
+      display: table-header-group !important;
+    }
+
+    .print-area tbody {
+      display: table-row-group !important;
+    }
+
+    .print-area tr {
+      display: table-row !important;
+    }
+
+    .print-area th,
+    .print-area td {
+      display: table-cell !important;
       border: 1px solid #000 !important;
       padding: 8px !important;
       color: #000 !important;
+      word-wrap: break-word !important;
     }
-   
- 
 
-   /* Khi in: ẩn cột trên web (Khung giờ, Ghi chú, Trạng thái) */
+    /* Ẩn cột trên web */
     .table-clean th.screen-only,
     .table-clean td.screen-only,
     .screen-only {
       display: none !important;
     }
-    /* Khi in: hiện cột Giờ vào, Giờ ra, Ký tên xác nhận */
+
+    /* Hiện cột ký tên khi in */
     .print-only {
       display: table-cell !important;
     }
-    /* Tăng chiều cao dòng khi in để đủ chỗ ký tên */
+
+    /* Tăng chiều cao dòng để đủ chỗ ký tên */
     .print-area tbody td {
-      height: 42px !important;
+      height: 44px !important;
       vertical-align: middle !important;
     }
-    @page {
-    size: A4 portrait;
-    margin: 10mm;
-  }
   }
   .custom-toast-overlay {
   position: fixed;
