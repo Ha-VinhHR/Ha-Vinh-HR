@@ -156,8 +156,31 @@
               <label>Ghi chú (nếu có)
           <input type="text" id="regNote" placeholder="VD: Xin vào trễ 15p" />
         </label>
-        <label>Ngân hàng & Số tài khoản
-          <input type="text" id="regBankInfo" placeholder="VD: MB Bank - 0123456789" />
+        <label>Ngân hàng
+          <select id="regBankName">
+            <option value="">-- Chọn ngân hàng (nếu có) --</option>
+            <option value="VCB">Vietcombank (VCB)</option>
+            <option value="TCB">Techcombank (TCB)</option>
+            <option value="MB">MB Bank (MB)</option>
+            <option value="BIDV">BIDV</option>
+            <option value="ICB">VietinBank</option>
+            <option value="ACB">ACB</option>
+            <option value="VPB">VPBank</option>
+            <option value="TPB">TPBank</option>
+            <option value="STB">Sacombank</option>
+            <option value="VBA">Agribank</option>
+            <option value="HDB">HDBank</option>
+            <option value="VIB">VIB</option>
+            <option value="SHB">SHB</option>
+            <option value="MSB">MSB</option>
+            <option value="OCB">OCB</option>
+            <option value="LPB">LPBank</option>
+            <option value="SEAB">SeABank</option>
+            <option value="SCB">SCB</option>
+          </select>
+        </label>
+        <label>Số tài khoản
+          <input type="text" id="regBankAcc" inputmode="numeric" placeholder="Chỉ nhập số TK" />
         </label>
       
         <div style="grid-column: 1 / -1;">
@@ -553,8 +576,11 @@ const newReg = {
       btn.textContent = "Đang gửi lên hệ thống...";
       isSaving = true;
 
-      const regBankInput = document.getElementById("regBankInfo");
-      const newBankInfo = regBankInput ? regBankInput.value.trim() : "";
+      const regBankName = document.getElementById("regBankName");
+      const regBankAcc = document.getElementById("regBankAcc");
+      const bankCode = regBankName ? regBankName.value.trim() : "";
+      const bankAcc = regBankAcc ? regBankAcc.value.replace(/\D/g, "") : "";
+      const newBankInfo = (bankCode && bankAcc) ? `${bankCode} - ${bankAcc}` : "";
 
       if (newBankInfo) {
         const existingIdx = qrList.findIndex(
@@ -579,7 +605,8 @@ const newReg = {
           await dbSave(QR_KEY, qrList);
         }
 
-        regBankInput.value = "";
+       if (regBankName) regBankName.value = "";
+        if (regBankAcc) regBankAcc.value = "";
       }
 
       const res = await dbAppendRegistration(newReg);
