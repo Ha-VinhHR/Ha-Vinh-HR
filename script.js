@@ -14,13 +14,7 @@ const RATE_MEAL = 30000;
 const RATE_NIGHT_OVER8 = 5000;
 const RATE_NIGHT_UNDER8 = 3000;
 
-// Dữ liệu mẫu khớp với ảnh sao kê bạn gửi
-const DEMO_SHIFTS = [
-  { date: "2026-12-20", start: "13:28", end: "20:00", meal: false, nightOver8: true, nightUnder8: false },
-  { date: "2026-12-21", start: "13:05", end: "22:30", meal: true, nightOver8: false, nightUnder8: false },
-  { date: "2026-12-22", start: "08:15", end: "21:05", meal: true, nightOver8: true, nightUnder8: false },
-  { date: "2026-12-23", start: "08:15", end: "11:55", meal: false, nightOver8: false, nightUnder8: false }
-];
+
 
 let shiftsByStt = JSON.parse(localStorage.getItem("havinh_shifts_by_stt")) || {};
 
@@ -259,11 +253,6 @@ window.deleteShift = async function(idx) {
   render();
 };
 
-window.resetDemo = async function() {
-  shiftsByStt[getCurrentKey()] = [...DEMO_SHIFTS];
-  await saveShifts();
-  render();
-};
 
 window.clearAll = async function() {
   if (confirm(`Xóa toàn bộ ngày làm của STT ${getCurrentKey()}?`)) {
@@ -291,16 +280,17 @@ function loadByApprovedSTT(isNameChange = false) {
   // Đổ danh sách tên duy nhất trực tiếp vào thẻ <select id="empName">
   const uniqueNames = [...new Set(matched.map(r => r.empName).filter(Boolean))];
   const prevName = empNameEl.value.trim();
-
-  if (empNameEl.tagName === "SELECT") {
-    empNameEl.innerHTML = uniqueNames.length
-      ? uniqueNames.map(n => `<option value="${n}">${n}</option>`).join("")
-      : `<option value="">-- Không tìm thấy nhân sự --</option>`;
+if (empNameEl.tagName === "SELECT") {
+    empNameEl.innerHTML =
+      `<option value="">-- Chọn nhân sự --</option>` +
+      uniqueNames.map(n => `<option value="${n}">${n}</option>`).join("");
 
     if (isNameChange && uniqueNames.includes(prevName)) {
       empNameEl.value = prevName;
-    } else if (uniqueNames.length > 0) {
+    } else if (sttVal && uniqueNames.length > 0) {
       empNameEl.value = uniqueNames[0];
+    } else {
+      empNameEl.value = "";
     }
   }
 

@@ -13,6 +13,26 @@
       <meta property="og:url" content="https://ha-vinhhr.github.io/Ha-Vinh-HR/" />
       <meta property="og:type" content="website" />
       <link rel="stylesheet" href="style.css?v=2" />
+      <style>
+        @media print {
+          .navbar,
+          nav,
+          .no-print {
+            display: none !important;
+          }
+          body,
+          .container,
+          .sheet-wrapper {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+          }
+          #payrollTable {
+            width: 100% !important;
+          }
+        }
+      </style>
     </head>
     <body>
       <div class="container">
@@ -67,7 +87,6 @@
           </form>
           <div class="actions">
             <button type="button" onclick="window.print()" class="btn-success">In phiếu / Xuất PDF</button>
-            <button type="button" onclick="resetDemo()" class="btn-secondary">Tải lại dữ liệu mẫu</button>
             <button type="button" onclick="clearAll()" class="btn-danger">Xóa tất cả</button>
           </div>
         </section>
