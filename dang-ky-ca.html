@@ -67,6 +67,21 @@
   }
 
   @media print {
+
+  /* Ẩn nút POST khi in */
+  #postTabs {
+    display: none !important;
+  }
+
+  /* Ép bảng kéo rộng đủ 100% bằng đúng thanh tiêu đề Kỳ POST */
+  .print-area table,
+  table.table-clean {
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+  }
     .navbar, header, .no-print, #slotBanner, #regForm {
       display: none !important;
     }
@@ -111,8 +126,56 @@
       height: 42px !important;
       vertical-align: middle !important;
     }
+    @page {
+    size: A4 portrait;
+    margin: 10mm;
   }
-  
+  }
+  .custom-toast-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 16px;
+}
+.custom-toast-box {
+  background: #fff;
+  border-radius: 14px;
+  padding: 22px 20px 18px;
+  width: 100%;
+  max-width: 320px;
+  text-align: center;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+}
+.custom-toast-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #16a34a;
+  margin-bottom: 8px;
+}
+.custom-toast-title.error {
+  color: #dc2626;
+}
+.custom-toast-msg {
+  font-size: 15px;
+  color: #334155;
+  margin-bottom: 18px;
+  line-height: 1.45;
+}
+.custom-toast-btn {
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
 </style>
 
 </head>
@@ -211,6 +274,24 @@
 <script src="api.js?v=2"></script>
   <script>
 
+function showNotice(title, message, isError = false) {
+  const old = document.getElementById("customNotice");
+  if (old) old.remove();
+
+  const overlay = document.createElement("div");
+  overlay.id = "customNotice";
+  overlay.className = "custom-toast-overlay";
+  overlay.innerHTML = `
+    <div class="custom-toast-box">
+      <div class="custom-toast-title ${isError ? "error" : ""}">${title}</div>
+      <div class="custom-toast-msg">${message}</div>
+      <button type="button" class="custom-toast-btn">Đóng</button>
+    </div>
+  `;
+  overlay.querySelector("button").onclick = () => overlay.remove();
+  document.body.appendChild(overlay);
+}
+
   function printApprovedList() {
   const rows = document.querySelectorAll(".print-area tbody tr");
   const filterDate = document.getElementById("printDateFilter")?.value || "ALL";
@@ -236,11 +317,13 @@
     }
   });
 
-  if (count === 0) {
-    alert(
+ if (count === 0) {
+    showNotice(
+      "Không có dữ liệu in",
       filterDate === "ALL"
         ? "Không có nhân sự nào đã duyệt và có STT để in!"
-        : `Không có nhân sự nào đã duyệt trong ngày ${filterDate} để in!`
+        : `Không có nhân sự nào đã duyệt trong ngày ${filterDate} để in!`,
+      true
     );
     rows.forEach(tr => tr.classList.remove("hide-on-print"));
     return;
@@ -614,12 +697,12 @@ const newReg = {
       btn.textContent = "Gửi đăng ký ca";
       isSaving = false;
 
-      if (res && res.ok) {
-        alert("Đã gửi đăng ký ca thành công!");
+    if (res && res.ok) {
+        showNotice("Đăng ký thành công!", "Thông tin của bạn đã được lưu. Vui lòng chờ Admin duyệt.");
       } else if (res && res.duplicate) {
-        alert(`Bạn (${empName}) đã đăng ký ngày ${selectedDate} rồi!`);
+        showNotice("Đã đăng ký trước đó", `Bạn (${empName}) đã đăng ký ngày ${selectedDate} rồi!`, true);
       } else {
-        alert("Gửi chưa thành công lên Google Sheets! Vui lòng kiểm tra mạng và thử lại.");
+        showNotice("Gửi chưa thành công", "Vui lòng kiểm tra mạng và thử lại.", true);
       }
     });
 
